@@ -30,6 +30,8 @@ import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.UiHelper;
 
+import rikka.shizuku.Shizuku;
+
 import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.Service;
@@ -37,6 +39,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.opengl.GLSurfaceView;
@@ -213,6 +216,15 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Assume we're in the foreground when created to avoid a race
         // between binding to CMS and onResume()
         inForeground = true;
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                    Shizuku.pingBinder() &&
+                    Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+                Shizuku.requestPermission(0);
+            }
+        } catch (Throwable ignored) {
+        }
 
         // Create a GLSurfaceView to fetch GLRenderer unless we have
         // a cached result already.
