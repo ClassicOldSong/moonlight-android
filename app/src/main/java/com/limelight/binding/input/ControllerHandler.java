@@ -124,6 +124,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private final VibratorManager deviceVibratorManager;
     private final SensorManager deviceSensorManager;
     private final SceManager sceManager;
+    private GameSirBleRumble gameSirBleRumble;
+    private ShizukuHidRumble shizukuHidRumble;
     private final Handler mainThreadHandler;
     private final HandlerThread backgroundHandlerThread;
     private final Handler backgroundThreadHandler;
@@ -290,6 +292,12 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         }
 
         deviceVibrator.cancel();
+        if (gameSirBleRumble != null) {
+            gameSirBleRumble.close();
+        }
+        if (shizukuHidRumble != null) {
+            shizukuHidRumble.close();
+        }
     }
 
     public void destroy() {
@@ -765,6 +773,22 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     context.vibrator = deviceVibrator;
                 }
             }
+
+            if (context.vibratorManager == null && context.vibrator == null) {
+                if (GameSirBleRumble.isGameSirController(dev)) {
+                    context.useGameSirBleRumble = true;
+                    if (gameSirBleRumble == null) {
+                        gameSirBleRumble = new GameSirBleRumble();
+                    }
+                    gameSirBleRumble.connect(activityContext);
+                } else if (ShizukuHidRumble.isSupportedHidController(dev)) {
+                    context.useShizukuHidRumble = true;
+                    if (shizukuHidRumble == null) {
+                        shizukuHidRumble = new ShizukuHidRumble();
+                    }
+                    shizukuHidRumble.connect(activityContext, dev);
+                }
+            }
         }
         // On Android 12, we can try to use the InputDevice's sensors. This may not work if the
         // Linux kernel version doesn't have motion sensor support, which is common for third-party
@@ -792,6 +816,13 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     break;
                 }
             }
+        }
+        if (!context.hasRgbLed && ShizukuHidRumble.isDs4Controller(dev)) {
+            context.useShizukuHidLed = true;
+            if (shizukuHidRumble == null) {
+                shizukuHidRumble = new ShizukuHidRumble();
+            }
+            shizukuHidRumble.connect(activityContext, dev);
         }
 
         // Detect if the gamepad has Mode and Select buttons according to the Android key layouts.
@@ -2201,6 +2232,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     vibrated = true;
                     rumbleSingleVibrator(deviceContext.vibrator, deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
                 }
+                else if (deviceContext.useGameSirBleRumble && gameSirBleRumble != null) {
+                    vibrated = true;
+                    gameSirBleRumble.rumble(deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
+                }
+                else if (deviceContext.useShizukuHidRumble && shizukuHidRumble != null) {
+                    vibrated = true;
+                    shizukuHidRumble.rumble(deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
+                }
             }
         }
 
@@ -2433,26 +2472,30 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
 
                 // Ignore input devices without an RGB LED
-                if (deviceContext.controllerNumber == controllerNumber && deviceContext.hasRgbLed) {
-                    // Create a new light session if one doesn't already exist
-                    if (deviceContext.lightsSession == null) {
-                        deviceContext.lightsSession = deviceContext.inputDevice.getLightsManager().openSession();
-                    }
-
-                    // Convert the RGB components into the integer value that LightState uses
-                    int argbValue = 0xFF000000 | ((r << 16) & 0xFF0000) | ((g << 8) & 0xFF00) | (b & 0xFF);
-                    LightState lightState = new LightState.Builder().setColor(argbValue).build();
-
-                    // Set the RGB value for each RGB-controllable LED on the device
-                    LightsRequest.Builder lightsRequestBuilder = new LightsRequest.Builder();
-                    for (Light light : deviceContext.inputDevice.getLightsManager().getLights()) {
-                        if (light.hasRgbControl()) {
-                            lightsRequestBuilder.addLight(light, lightState);
+                if (deviceContext.controllerNumber == controllerNumber) {
+                    if (deviceContext.hasRgbLed) {
+                        // Create a new light session if one doesn't already exist
+                        if (deviceContext.lightsSession == null) {
+                            deviceContext.lightsSession = deviceContext.inputDevice.getLightsManager().openSession();
                         }
-                    }
 
-                    // Apply the LED changes
-                    deviceContext.lightsSession.requestLights(lightsRequestBuilder.build());
+                        // Convert the RGB components into the integer value that LightState uses
+                        int argbValue = 0xFF000000 | ((r << 16) & 0xFF0000) | ((g << 8) & 0xFF00) | (b & 0xFF);
+                        LightState lightState = new LightState.Builder().setColor(argbValue).build();
+
+                        // Set the RGB value for each RGB-controllable LED on the device
+                        LightsRequest.Builder lightsRequestBuilder = new LightsRequest.Builder();
+                        for (Light light : deviceContext.inputDevice.getLightsManager().getLights()) {
+                            if (light.hasRgbControl()) {
+                                lightsRequestBuilder.addLight(light, lightState);
+                            }
+                        }
+
+                        // Apply the LED changes
+                        deviceContext.lightsSession.requestLights(lightsRequestBuilder.build());
+                    } else if (deviceContext.useShizukuHidLed && shizukuHidRumble != null) {
+                        shizukuHidRumble.setLed(r, g, b);
+                    }
                 }
             }
         }
@@ -3120,6 +3163,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         public VibratorManager vibratorManager;
         public Vibrator vibrator;
         public boolean quadVibrators;
+        public boolean useGameSirBleRumble;
+        public boolean useShizukuHidRumble;
+        public boolean useShizukuHidLed;
         public short lowFreqMotor, highFreqMotor;
         public short leftTriggerMotor, rightTriggerMotor;
 
@@ -3308,7 +3354,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 // Light.hasRgbControl() was totally broken prior to Android 14.
                 // It always returned true because LIGHT_CAPABILITY_RGB was defined as 0,
                 // so we will just guess RGB is supported if it's a PlayStation controller.
-                if (hasRgbLed && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE || type == MoonBridge.LI_CTYPE_PS)) {
+                if ((hasRgbLed || useShizukuHidLed) && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE || type == MoonBridge.LI_CTYPE_PS)) {
                     capabilities |= MoonBridge.LI_CCAP_RGB_LED;
                 }
             }
@@ -3341,7 +3387,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             }
 
             // We can perform basic rumble with any vibrator
-            if (vibrator != null) {
+            if (vibrator != null || vibratorManager != null || useGameSirBleRumble || useShizukuHidRumble) {
                 capabilities |= MoonBridge.LI_CCAP_RUMBLE;
             }
 
