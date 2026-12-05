@@ -310,4 +310,26 @@
 
     <string name="title_edit_profile">Profil bearbeiten</string>
 
+    <string name="profile_export_done">Profil exportiert.</string>
+    <string name="title_import_gamepad_layout">On-Screen-Controller-Layout importieren (JSON)</string>
+    <string name="title_export_gamepad_layout">On-Screen-Controller-Layout exportieren (JSON)</string>
+    <string name="summary_import_gamepad_layout">Dadurch wird das aktuelle On-Screen-Controller-Layout überschrieben.</string>
+    <string name="summary_export_gamepad_layout">On-Screen-Controller-Layout als JSON exportieren</string>
+    <string name="category_backup_restore">Sicherung &amp; Wiederherstellung</string>
+    <string name="title_backup_export_all">Alle Einstellungen exportieren</string>
+    <string name="summary_backup_export_all">Speichert alle Einstellungen, Profile, On-Screen-Controller- und Tastaturlayouts, Sondertasten und ausgeblendete Apps in einer Datei. Gekoppelte PCs sind nicht enthalten.</string>
+    <string name="title_backup_import_all">Alle Einstellungen importieren</string>
+    <string name="summary_backup_import_all">Ersetzt alle Einstellungen und Profile durch eine Sicherungsdatei. Die App wird danach neu gestartet.</string>
+    <string name="backup_import_confirm_title">Alle Einstellungen ersetzen?</string>
+    <string name="backup_import_confirm_message">Alle Einstellungen, Profile und Layouts auf diesem Gerät werden durch die Sicherung ersetzt. Gekoppelte PCs bleiben erhalten. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="backup_import_confirm_button">Ersetzen</string>
+    <string name="backup_export_done">Alle Einstellungen exportiert.</string>
+    <string name="backup_import_wrong_file">Keine Artemis-Sicherungsdatei. Bitte eine gültige Datei importieren.</string>
+    <string name="profile_import">Profil importieren</string>
+    <string name="profile_manager_title">Profile</string>
+    <string name="profile_export">Exportieren</string>
+    <string name="profile_options">Profiloptionen</string>
+    <string name="profile_imported">Profil importiert.</string>
+    <string name="profile_import_wrong_file">Keine Artemis-Profildatei. Bitte eine gültige Datei importieren.</string>
+    <string name="import_invalid_values">Diese Datei enthält ungültige Werte. Bitte eine gültige Datei importieren.</string>
 </resources>

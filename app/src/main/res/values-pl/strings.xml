@@ -273,4 +273,26 @@
     <string name="summary_setup_guide">Wyświetl instrukcje, jak skonfigurować komputer do gier do streamowania</string>
     <string name="title_enable_commit_text">Włącz przekazywanie tekstu (pisanie gestem/głos)</string>
     <string name="summary_enable_commit_text">Przekazuje wieloznakowy tekst z klawiatur ekranowych (pisanie gestem, podpowiedzi, dyktowanie głosowe) do hosta. Może powodować problemy w grach wymagających wprowadzania znak po znaku.</string>
+    <string name="profile_export_done">Wyeksportowano profil.</string>
+    <string name="title_import_gamepad_layout">Importuj układ kontrolera ekranowego (JSON)</string>
+    <string name="title_export_gamepad_layout">Eksportuj układ kontrolera ekranowego (JSON)</string>
+    <string name="summary_import_gamepad_layout">Spowoduje to nadpisanie bieżącego układu kontrolera ekranowego.</string>
+    <string name="summary_export_gamepad_layout">Eksportuj układ kontrolera ekranowego jako JSON</string>
+    <string name="category_backup_restore">Kopia zapasowa i przywracanie</string>
+    <string name="title_backup_export_all">Eksportuj wszystkie ustawienia</string>
+    <string name="summary_backup_export_all">Zapisz wszystkie ustawienia, profile, układy kontrolera ekranowego i klawiatury, klawisze specjalne oraz ukryte aplikacje w jednym pliku. Sparowane komputery nie są uwzględniane.</string>
+    <string name="title_backup_import_all">Importuj wszystkie ustawienia</string>
+    <string name="summary_backup_import_all">Zastąp wszystkie ustawienia i profile plikiem kopii zapasowej. Aplikacja uruchomi się potem ponownie.</string>
+    <string name="backup_import_confirm_title">Zastąpić wszystkie ustawienia?</string>
+    <string name="backup_import_confirm_message">Wszystkie ustawienia, profile i układy na tym urządzeniu zostaną zastąpione kopią zapasową. Sparowane komputery pozostaną. Tej operacji nie można cofnąć.</string>
+    <string name="backup_import_confirm_button">Zastąp</string>
+    <string name="backup_export_done">Wyeksportowano wszystkie ustawienia.</string>
+    <string name="backup_import_wrong_file">To nie jest plik kopii zapasowej Artemis. Zaimportuj właściwy plik.</string>
+    <string name="profile_import">Importuj profil</string>
+    <string name="profile_manager_title">Profile</string>
+    <string name="profile_export">Eksportuj</string>
+    <string name="profile_options">Opcje profilu</string>
+    <string name="profile_imported">Zaimportowano profil.</string>
+    <string name="profile_import_wrong_file">To nie jest plik profilu Artemis. Zaimportuj właściwy plik.</string>
+    <string name="import_invalid_values">Ten plik zawiera nieprawidłowe wartości. Zaimportuj właściwy plik.</string>
 </resources>

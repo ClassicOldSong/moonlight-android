@@ -224,4 +224,26 @@
     <string name="videoformat_hevcalways">Gebruik HEVC altijd (mogelijkheid tot crashes)</string>
     <string name="title_enable_commit_text">Commit-tekstinvoer inschakelen (veeg/stem)</string>
     <string name="summary_enable_commit_text">Stuurt meerteksts invoer van softwaretoetsenborden (veegtypen, voorspellingen, spraakdicteren) door naar de pc. Kan problemen geven bij games die per-toetsinvoer vereisen.</string>
+    <string name="profile_export_done">Profiel geëxporteerd.</string>
+    <string name="title_import_gamepad_layout">On-screen controllerlayout importeren (JSON)</string>
+    <string name="title_export_gamepad_layout">On-screen controllerlayout exporteren (JSON)</string>
+    <string name="summary_import_gamepad_layout">Dit overschrijft de huidige on-screen controllerlayout.</string>
+    <string name="summary_export_gamepad_layout">Exporteer de on-screen controllerlayout als JSON</string>
+    <string name="category_backup_restore">Back-up en herstel</string>
+    <string name="title_backup_export_all">Alle instellingen exporteren</string>
+    <string name="summary_backup_export_all">Sla elke instelling, elk profiel, elke on-screen controller- en toetsenbordlayout, speciale toets en verborgen app op in één bestand. Gekoppelde pc\'s worden niet meegenomen.</string>
+    <string name="title_backup_import_all">Alle instellingen importeren</string>
+    <string name="summary_backup_import_all">Vervang alle instellingen en profielen door een back-upbestand. De app start daarna opnieuw op.</string>
+    <string name="backup_import_confirm_title">Alle instellingen vervangen?</string>
+    <string name="backup_import_confirm_message">Elke instelling, elk profiel en elke layout op dit apparaat wordt vervangen door de back-up. Gekoppelde pc\'s blijven behouden. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="backup_import_confirm_button">Vervangen</string>
+    <string name="backup_export_done">Alle instellingen geëxporteerd.</string>
+    <string name="backup_import_wrong_file">Geen Artemis-back-upbestand. Importeer een geldig bestand.</string>
+    <string name="profile_import">Profiel importeren</string>
+    <string name="profile_manager_title">Profielen</string>
+    <string name="profile_export">Exporteren</string>
+    <string name="profile_options">Profielopties</string>
+    <string name="profile_imported">Profiel geïmporteerd.</string>
+    <string name="profile_import_wrong_file">Geen Artemis-profielbestand. Importeer een geldig bestand.</string>
+    <string name="import_invalid_values">Dit bestand bevat ongeldige waarden. Importeer een geldig bestand.</string>
 </resources>

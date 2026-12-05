@@ -824,23 +824,30 @@ public class StreamSettings extends AppCompatActivity {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                     @Override
                     public boolean onPreferenceClick(Preference preference) {
-                        File file = new File(requireActivity().getExternalCacheDir(),"export_settings");
-                        if(!file.exists()){
-                            file.mkdir();
-                        }
-                        File file1= getJsonContent(requireActivity(),file);
-                        if(file1==null){
-                            Toast.makeText(requireActivity(),getString(R.string.pref_error_occurred),Toast.LENGTH_SHORT).show();
-                            return false;
-                        }
-                        Uri uri;
-                        Intent intent = new Intent(Intent.ACTION_SEND);
-                        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        String authority= BuildConfig.APPLICATION_ID+".fileprovider";
-                        uri = FileProvider.getUriForFile(requireActivity(),authority,file1);
-                        intent.putExtra(Intent.EXTRA_STREAM, uri);
-                        intent.setType("application/json");
-                        startActivity(Intent.createChooser(intent,getString(R.string.pref_save_keyboard_profile)));
+                        return exportPrefsAsJson(getPrefs().getString(KeyBoardControllerConfigurationLoader.OSC_PREFERENCE, KeyBoardControllerConfigurationLoader.OSC_PREFERENCE_VALUE));
+                    }
+                });
+            }
+
+            _pref = findPreference("export_gamepad_file");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                    @Override
+                    public boolean onPreferenceClick(Preference preference) {
+                        return exportPrefsAsJson(com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.OSC_PREFERENCE, R.string.title_export_gamepad_layout);
+                    }
+                });
+            }
+
+            _pref = findPreference("import_gamepad_file");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                    @Override
+                    public boolean onPreferenceClick(Preference preference) {
+                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("*/*"); // some file managers don't tag .json as application/json
+                        startActivityForResult(intent, READ_REQUEST_GAMEPAD_CODE);
                         return false;
                     }
                 });
@@ -1017,8 +1024,9 @@ public class StreamSettings extends AppCompatActivity {
 
         int READ_REQUEST_CODE = 1001;
         int READ_REQUEST_SPECIAL_CODE = 1002;
-        int WRITE_REQUEST_BACKUP_CODE = 1003;
-        int READ_REQUEST_BACKUP_CODE = 1004;
+        int READ_REQUEST_GAMEPAD_CODE = 1003;
+        int WRITE_REQUEST_BACKUP_CODE = 1004;
+        int READ_REQUEST_BACKUP_CODE = 1005;
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -1057,6 +1065,44 @@ public class StreamSettings extends AppCompatActivity {
                             startActivity(restart);
                         })
                         .show();
+                return;
+            }
+            if (requestCode == READ_REQUEST_GAMEPAD_CODE && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                try {
+                    String json = FileUriUtils.openUriForRead(getActivity(), data.getData());
+                    if (TextUtils.isEmpty(json)) {
+                        Toast.makeText(getActivity(), getString(R.string.pref_empty_file), Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    JSONObject object = new JSONObject(json);
+                    // Validate every entry before touching the saved layout: {"<elementId>": "{LEFT,TOP,WIDTH,HEIGHT,ENABLED}"}
+                    Iterator<String> it = object.keys();
+                    while (it.hasNext()) {
+                        String key = it.next();
+                        if (com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.SCREEN_KEY.equals(key)) {
+                            if (!(object.get(key) instanceof String)) {
+                                throw new IllegalArgumentException("Invalid SCREEN value");
+                            }
+                            continue;
+                        }
+                        Integer.parseInt(key);
+                        JSONObject el = new JSONObject(object.getString(key));
+                        el.getInt("LEFT"); el.getInt("TOP"); el.getInt("WIDTH"); el.getInt("HEIGHT"); el.getBoolean("ENABLED");
+                    }
+                    SharedPreferences.Editor prefEditor = requireActivity().getSharedPreferences(
+                            com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.OSC_PREFERENCE, Activity.MODE_PRIVATE).edit();
+                    prefEditor.clear();
+                    it = object.keys();
+                    while (it.hasNext()) {
+                        String key = it.next();
+                        prefEditor.putString(key, object.getString(key));
+                    }
+                    prefEditor.apply();
+                    Toast.makeText(getActivity(), getString(R.string.pref_import_success), Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    Toast.makeText(getActivity(), getString(R.string.wrong_import_format), Toast.LENGTH_SHORT).show();
+                }
                 return;
             }
             if (requestCode == READ_REQUEST_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
@@ -1118,8 +1164,32 @@ public class StreamSettings extends AppCompatActivity {
             } else super.onDisplayPreferenceDialog(preference);
         }
 
-        private File getJsonContent(Context context,File file){
-            String name = getPrefs().getString(KeyBoardControllerConfigurationLoader.OSC_PREFERENCE, KeyBoardControllerConfigurationLoader.OSC_PREFERENCE_VALUE);
+        // Writes the named SharedPreferences file as JSON to the cache and opens the share sheet.
+        private boolean exportPrefsAsJson(String name) {
+            return exportPrefsAsJson(name, R.string.pref_save_keyboard_profile);
+        }
+
+        private boolean exportPrefsAsJson(String name, int chooserTitle) {
+            File file = new File(requireActivity().getExternalCacheDir(),"export_settings");
+            if(!file.exists()){
+                file.mkdir();
+            }
+            File file1= getJsonContent(requireActivity(),file,name);
+            if(file1==null){
+                Toast.makeText(requireActivity(),getString(R.string.pref_error_occurred),Toast.LENGTH_SHORT).show();
+                return false;
+            }
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            String authority= BuildConfig.APPLICATION_ID+".fileprovider";
+            Uri uri = FileProvider.getUriForFile(requireActivity(),authority,file1);
+            intent.putExtra(Intent.EXTRA_STREAM, uri);
+            intent.setType("application/json");
+            startActivity(Intent.createChooser(intent,getString(chooserTitle)));
+            return false;
+        }
+
+        private File getJsonContent(Context context,File file,String name){
             SharedPreferences pref = context.getSharedPreferences(name, Activity.MODE_PRIVATE);
             Map<String,?> map = pref.getAll();
             File file1= new File(file,name+".json");

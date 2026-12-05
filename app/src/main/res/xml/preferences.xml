@@ -739,6 +739,18 @@
             android:summary="@string/summary_reset_osc"
             android:title="@string/title_reset_osc"
             app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="import_gamepad_file"
+            android:summary="@string/summary_import_gamepad_layout"
+            android:title="@string/title_import_gamepad_layout"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="export_gamepad_file"
+            android:summary="@string/summary_export_gamepad_layout"
+            android:title="@string/title_export_gamepad_layout"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory

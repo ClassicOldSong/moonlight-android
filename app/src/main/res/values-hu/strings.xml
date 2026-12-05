@@ -260,4 +260,26 @@
     <string name="pacing_latency">A legalacsonyabb késleltetés előnyben részesítése</string>
     <string name="title_enable_commit_text">Commit-szöveg bevitel engedélyezése (húzás/hang)</string>
     <string name="summary_enable_commit_text">A képernyő-billentyűzetek többkarakteres szövegét (gesztusos gépelés, predikciók, hangalapú diktálás) továbbítja. Megzavarhatja azokat a játékokat, amelyek egyes gombnyomásokra támaszkodnak.</string>
+    <string name="profile_export_done">Profil exportálva.</string>
+    <string name="title_import_gamepad_layout">Képernyővezérlő elrendezés importálása (JSON)</string>
+    <string name="title_export_gamepad_layout">Képernyővezérlő elrendezés exportálása (JSON)</string>
+    <string name="summary_import_gamepad_layout">Ez felülírja a jelenlegi képernyővezérlő elrendezést.</string>
+    <string name="summary_export_gamepad_layout">A képernyővezérlő elrendezés exportálása JSON-ként</string>
+    <string name="category_backup_restore">Biztonsági mentés és visszaállítás</string>
+    <string name="title_backup_export_all">Összes beállítás exportálása</string>
+    <string name="summary_backup_export_all">Minden beállítás, profil, képernyővezérlő- és billentyűzet-elrendezés, speciális gomb és rejtett alkalmazás mentése egy fájlba. A párosított PC-k nem szerepelnek benne.</string>
+    <string name="title_backup_import_all">Összes beállítás importálása</string>
+    <string name="summary_backup_import_all">Az összes beállítás és profil cseréje biztonsági mentésből. Az alkalmazás ezután újraindul.</string>
+    <string name="backup_import_confirm_title">Lecseréli az összes beállítást?</string>
+    <string name="backup_import_confirm_message">Az eszközön található minden beállítás, profil és elrendezés le lesz cserélve a biztonsági mentéssel. A párosított PC-k megmaradnak. Ez nem vonható vissza.</string>
+    <string name="backup_import_confirm_button">Csere</string>
+    <string name="backup_export_done">Összes beállítás exportálva.</string>
+    <string name="backup_import_wrong_file">Nem Artemis biztonsági mentési fájl. Kérjük, érvényes fájlt importáljon.</string>
+    <string name="profile_import">Profil importálása</string>
+    <string name="profile_manager_title">Profilok</string>
+    <string name="profile_export">Exportálás</string>
+    <string name="profile_options">Profilbeállítások</string>
+    <string name="profile_imported">Profil importálva.</string>
+    <string name="profile_import_wrong_file">Nem Artemis profilfájl. Kérjük, érvényes fájlt importáljon.</string>
+    <string name="import_invalid_values">Ez a fájl érvénytelen értékeket tartalmaz. Kérjük, érvényes fájlt importáljon.</string>
 </resources>

@@ -142,4 +142,26 @@
     <!-- commit-text feature -->
     <string name="title_enable_commit_text">Разреши изпращане на текст на блокове (жестово/гласово въвеждане)</string>
     <string name="summary_enable_commit_text">Изпраща текст от софтуерната клавиатура наведнъж (жестово писане, предложения, гласово диктуване). Възможно е да не работи с игри, които разчитат на по-символно въвеждане.</string>
+    <string name="profile_export_done">Профилът е експортиран.</string>
+    <string name="title_import_gamepad_layout">Импортиране на оформление на екранния контролер (JSON)</string>
+    <string name="title_export_gamepad_layout">Експортиране на оформление на екранния контролер (JSON)</string>
+    <string name="summary_import_gamepad_layout">Това ще презапише текущото оформление на екранния контролер.</string>
+    <string name="summary_export_gamepad_layout">Експортиране на оформлението на екранния контролер като JSON</string>
+    <string name="category_backup_restore">Архивиране и възстановяване</string>
+    <string name="title_backup_export_all">Експортиране на всички настройки</string>
+    <string name="summary_backup_export_all">Запазва всички настройки, профили, екранни оформления на контролер и клавиатура, специални клавиши и скрити приложения в един файл. Сдвоените компютри не се включват.</string>
+    <string name="title_backup_import_all">Импортиране на всички настройки</string>
+    <string name="summary_backup_import_all">Заменя всички настройки и профили с архивен файл. Приложението се рестартира след това.</string>
+    <string name="backup_import_confirm_title">Замяна на всички настройки?</string>
+    <string name="backup_import_confirm_message">Всички настройки, профили и оформления на това устройство ще бъдат заменени с архива. Сдвоените компютри остават. Това действие е необратимо.</string>
+    <string name="backup_import_confirm_button">Замени</string>
+    <string name="backup_export_done">Всички настройки са експортирани.</string>
+    <string name="backup_import_wrong_file">Това не е архивен файл на Artemis. Моля, импортирайте валиден файл.</string>
+    <string name="profile_import">Импортиране на профил</string>
+    <string name="profile_manager_title">Профили</string>
+    <string name="profile_export">Експортиране</string>
+    <string name="profile_options">Опции за профила</string>
+    <string name="profile_imported">Профилът е импортиран.</string>
+    <string name="profile_import_wrong_file">Това не е профилен файл на Artemis. Моля, импортирайте валиден файл.</string>
+    <string name="import_invalid_values">Този файл съдържа невалидни стойности. Моля, импортирайте валиден файл.</string>
 </resources>

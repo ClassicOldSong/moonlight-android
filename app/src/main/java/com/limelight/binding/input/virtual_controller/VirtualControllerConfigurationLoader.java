@@ -8,6 +8,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.DisplayMetrics;
+import android.view.WindowManager;
 
 import com.limelight.R;
 import com.limelight.nvstream.input.ControllerPacket;
@@ -18,6 +19,7 @@ import org.json.JSONObject;
 
 public class VirtualControllerConfigurationLoader {
     public static final String OSC_PREFERENCE = "OSC";
+    public static final String SCREEN_KEY = "SCREEN";
 
     private static int getPercent(
             int percent,
@@ -411,6 +413,34 @@ public class VirtualControllerConfigurationLoader {
         controller.setOpacity(config.oscOpacity);
     }
 
+    public static int[] scaleElement(int left, int top, int width, int height,
+                                     int srcW, int srcH, int dstW, int dstH) {
+        if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) {
+            return new int[] { left, top, width, height };
+        }
+        float s = dstH / (float) srcH;
+        int newWidth = Math.round(width * s);
+        int newHeight = Math.round(height * s);
+        int newTop = Math.round(top * s);
+        float centerX = left + width / 2.0f;
+        int newLeft;
+        if (centerX < srcW / 2.0f) {
+            newLeft = Math.round(left * s);
+        } else {
+            newLeft = Math.round(dstW - (srcW - (left + width)) * s - newWidth);
+        }
+        newLeft = Math.max(0, Math.min(Math.max(0, dstW - newWidth), newLeft));
+        newTop = Math.max(0, Math.min(Math.max(0, dstH - newHeight), newTop));
+        return new int[] { newLeft, newTop, newWidth, newHeight };
+    }
+
+    // getResources().getDisplayMetrics() leaves out the system bars, but the overlay covers the whole screen
+    private static DisplayMetrics realScreen(Context context) {
+        DisplayMetrics metrics = new DisplayMetrics();
+        ((WindowManager) context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(metrics);
+        return metrics;
+    }
+
     public static void saveProfile(final VirtualController controller,
                                    final Context context) {
         SharedPreferences.Editor prefEditor = context.getSharedPreferences(OSC_PREFERENCE, Activity.MODE_PRIVATE).edit();
@@ -424,11 +454,38 @@ public class VirtualControllerConfigurationLoader {
             }
         }
 
+        // Screen size the layout was made on, so another screen can scale it
+        DisplayMetrics screen = realScreen(context);
+        prefEditor.putString(SCREEN_KEY, screen.widthPixels + "," + screen.heightPixels);
+
         prefEditor.apply();
     }
 
     public static void loadFromPreferences(final VirtualController controller, final Context context) {
         SharedPreferences pref = context.getSharedPreferences(OSC_PREFERENCE, Activity.MODE_PRIVATE);
+
+        DisplayMetrics screen = realScreen(context);
+        int dstW = screen.widthPixels;
+        int dstH = screen.heightPixels;
+        int srcW = 0;
+        int srcH = 0;
+        boolean shouldScale = false;
+        try {
+            String screenStr = pref.getString(SCREEN_KEY, null);
+            if (screenStr != null && dstW > 0 && dstH > 0) {
+                String[] parts = screenStr.split(",");
+                if (parts.length == 2) {
+                    srcW = Integer.parseInt(parts[0].trim());
+                    srcH = Integer.parseInt(parts[1].trim());
+                    if (srcW > 0 && srcH > 0) {
+                        shouldScale = Math.abs(srcW - dstW) > dstW * 0.02f
+                                || Math.abs(srcH - dstH) > dstH * 0.02f;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            shouldScale = false;
+        }
 
         for (VirtualControllerElement element : controller.getElements()) {
             String prefKey = ""+element.elementId;
@@ -436,7 +493,23 @@ public class VirtualControllerConfigurationLoader {
             String jsonConfig = pref.getString(prefKey, null);
             if (jsonConfig != null) {
                 try {
-                    element.loadConfiguration(new JSONObject(jsonConfig));
+                    JSONObject config = new JSONObject(jsonConfig);
+                    if (shouldScale) {
+                        int[] scaled = scaleElement(
+                                config.getInt("LEFT"),
+                                config.getInt("TOP"),
+                                config.getInt("WIDTH"),
+                                config.getInt("HEIGHT"),
+                                srcW, srcH, dstW, dstH);
+                        JSONObject scaledConfig = new JSONObject();
+                        scaledConfig.put("LEFT", scaled[0]);
+                        scaledConfig.put("TOP", scaled[1]);
+                        scaledConfig.put("WIDTH", scaled[2]);
+                        scaledConfig.put("HEIGHT", scaled[3]);
+                        scaledConfig.put("ENABLED", config.getBoolean("ENABLED"));
+                        config = scaledConfig;
+                    }
+                    element.loadConfiguration(config);
                 } catch (JSONException e) {
                     e.printStackTrace();
 

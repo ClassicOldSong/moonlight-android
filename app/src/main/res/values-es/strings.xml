@@ -294,4 +294,26 @@
     <string name="title_checkbox_remember_zoom_pan">Recordar zoom y desplazamiento</string>
     <string name="summary_checkbox_remember_zoom_pan">Guarda la posición de zoom y desplazamiento entre sesiones.</string>
     <string name="title_edit_profile">Editar perfil</string>
+    <string name="profile_export_done">Perfil exportado.</string>
+    <string name="title_import_gamepad_layout">Importar diseño de mando en pantalla (JSON)</string>
+    <string name="title_export_gamepad_layout">Exportar diseño de mando en pantalla (JSON)</string>
+    <string name="summary_import_gamepad_layout">Esto sobrescribirá el diseño de mando en pantalla actual.</string>
+    <string name="summary_export_gamepad_layout">Exportar el diseño de mando en pantalla como JSON</string>
+    <string name="category_backup_restore">Copia de seguridad y restauración</string>
+    <string name="title_backup_export_all">Exportar todos los ajustes</string>
+    <string name="summary_backup_export_all">Guarda todos los ajustes, perfiles, diseños de mando y teclado en pantalla, teclas especiales y aplicaciones ocultas en un archivo. No incluye los PC emparejados.</string>
+    <string name="title_backup_import_all">Importar todos los ajustes</string>
+    <string name="summary_backup_import_all">Reemplaza todos los ajustes y perfiles con un archivo de copia de seguridad. La aplicación se reiniciará después.</string>
+    <string name="backup_import_confirm_title">¿Reemplazar todos los ajustes?</string>
+    <string name="backup_import_confirm_message">Todos los ajustes, perfiles y diseños de este dispositivo serán reemplazados por la copia de seguridad. Los PC emparejados se mantienen. Esto no se puede deshacer.</string>
+    <string name="backup_import_confirm_button">Reemplazar</string>
+    <string name="backup_export_done">Todos los ajustes exportados.</string>
+    <string name="backup_import_wrong_file">No es un archivo de copia de seguridad de Artemis. Por favor, importa un archivo válido.</string>
+    <string name="profile_import">Importar perfil</string>
+    <string name="profile_manager_title">Perfiles</string>
+    <string name="profile_export">Exportar</string>
+    <string name="profile_options">Opciones del perfil</string>
+    <string name="profile_imported">Perfil importado.</string>
+    <string name="profile_import_wrong_file">No es un archivo de perfil de Artemis. Por favor, importa un archivo válido.</string>
+    <string name="import_invalid_values">Este archivo tiene valores no válidos. Por favor, importa un archivo válido.</string>
 </resources>

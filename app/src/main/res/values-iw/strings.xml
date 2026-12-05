@@ -153,4 +153,26 @@
     <string name="title_checkbox_touchscreen_trackpad">השתמש במסך מגע כמשטח מגע</string>
     <string name="title_enable_commit_text">הפעל קלט commit-text (החלקה/קול)</string>
     <string name="summary_enable_commit_text">מעביר טקסט מרובה תווים ממקלדות וירטואליות (החלקה, הצעות, הקלדה קולית). עלול לגרום בעיות במשחקים שמסתמכים על קלט לפי מקש.</string>
+    <string name="profile_export_done">הפרופיל יוצא.</string>
+    <string name="title_import_gamepad_layout">ייבוא פריסת בקר על המסך (JSON)</string>
+    <string name="title_export_gamepad_layout">ייצוא פריסת בקר על המסך (JSON)</string>
+    <string name="summary_import_gamepad_layout">פעולה זו תדרוס את פריסת הבקר על המסך הנוכחית.</string>
+    <string name="summary_export_gamepad_layout">ייצוא פריסת הבקר על המסך כקובץ JSON</string>
+    <string name="category_backup_restore">גיבוי ושחזור</string>
+    <string name="title_backup_export_all">ייצוא כל ההגדרות</string>
+    <string name="summary_backup_export_all">שמירת כל ההגדרות, הפרופילים, פריסות הבקר והמקלדת על המסך, המקשים המיוחדים והאפליקציות המוסתרות לקובץ אחד. מחשבים משויכים אינם כלולים.</string>
+    <string name="title_backup_import_all">ייבוא כל ההגדרות</string>
+    <string name="summary_backup_import_all">החלפת כל ההגדרות והפרופילים באמצעות קובץ גיבוי. האפליקציה תופעל מחדש לאחר מכן.</string>
+    <string name="backup_import_confirm_title">להחליף את כל ההגדרות?</string>
+    <string name="backup_import_confirm_message">כל הגדרה, פרופיל ופריסה במכשיר זה יוחלפו על ידי הגיבוי. מחשבים משויכים יישארו. לא ניתן לבטל פעולה זו.</string>
+    <string name="backup_import_confirm_button">החלף</string>
+    <string name="backup_export_done">כל ההגדרות יוצאו.</string>
+    <string name="backup_import_wrong_file">זהו אינו קובץ גיבוי של Artemis. נא לייבא קובץ מתאים.</string>
+    <string name="profile_import">ייבוא פרופיל</string>
+    <string name="profile_manager_title">פרופילים</string>
+    <string name="profile_export">ייצוא</string>
+    <string name="profile_options">אפשרויות פרופיל</string>
+    <string name="profile_imported">הפרופיל יובא.</string>
+    <string name="profile_import_wrong_file">זהו אינו קובץ פרופיל של Artemis. נא לייבא קובץ מתאים.</string>
+    <string name="import_invalid_values">קובץ זה מכיל ערכים לא תקינים. נא לייבא קובץ מתאים.</string>
 </resources>
