@@ -1029,4 +1029,22 @@
             android:title="@string/title_follow_update"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_backup_restore"
+        android:title="@string/category_backup_restore"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="backup_export_all"
+            android:summary="@string/summary_backup_export_all"
+            android:title="@string/title_backup_export_all"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="backup_import_all"
+            android:summary="@string/summary_backup_import_all"
+            android:title="@string/title_backup_import_all"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 </PreferenceScreen>
