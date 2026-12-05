@@ -12,6 +12,7 @@ import com.google.gson.JsonParser;
 import com.limelight.AppView;
 import com.limelight.GameMenu;
 import com.limelight.R;
+import com.limelight.binding.input.virtual_controller.GamepadLayouts;
 import com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader;
 import com.limelight.profiles.PrefRules;
 import com.limelight.profiles.ProfileJson;
@@ -52,6 +53,10 @@ public final class SettingsBackup {
                 GameMenu.PREF_NAME,
                 AppView.HIDDEN_APPS_PREF_FILENAME));
         names.addAll(Arrays.asList(c.getResources().getStringArray(R.array.keyboard_axi_values)));
+        names.add(GamepadLayouts.INDEX);
+        for (String layout : GamepadLayouts.list(c).keySet()) {
+            if (GamepadLayouts.isLayoutFile(layout)) names.add(layout);
+        }
         return names;
     }
 
@@ -95,7 +100,7 @@ public final class SettingsBackup {
         for (Map.Entry<String, JsonElement> f : root.getAsJsonObject("prefs").entrySet()) {
             // The default prefs file name depends on the package, so a backup from another variant maps to this one.
             String name = f.getKey().endsWith("_preferences") ? allowed.get(0) : f.getKey();
-            if (!allowed.contains(name)) continue; // a crafted file cannot write other prefs (e.g. caches)
+            if (!allowed.contains(name) && !GamepadLayouts.isLayoutFile(name)) continue; // a crafted file cannot write other prefs (e.g. caches)
             Map<String, ?> current = c.getSharedPreferences(name, Context.MODE_PRIVATE).getAll();
             Map<String, Object> vals = new HashMap<>();
             for (Map.Entry<String, JsonElement> kv : f.getValue().getAsJsonObject().entrySet()) {
@@ -120,7 +125,10 @@ public final class SettingsBackup {
         validateProfiles(profiles.getAsJsonObject(),
                 c.getSharedPreferences(allowed.get(0), Context.MODE_PRIVATE).getAll(), rules);
 
-        for (String name : allowed) {
+        // Clear every current file (so layouts missing from the backup go away) and write the backup's
+        java.util.Set<String> targets = new java.util.LinkedHashSet<>(allowed);
+        targets.addAll(parsed.keySet());
+        for (String name : targets) {
             SharedPreferences.Editor ed = c.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear();
             Map<String, Object> vals = parsed.get(name);
             if (vals != null) {

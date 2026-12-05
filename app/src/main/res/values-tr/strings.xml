@@ -277,8 +277,8 @@
     <string name="profile_export_done">Profil dışa aktarıldı.</string>
     <string name="title_import_gamepad_layout">Ekran kontrolleri düzenini içe aktar (JSON)</string>
     <string name="title_export_gamepad_layout">Ekran kontrolleri düzenini dışa aktar (JSON)</string>
-    <string name="summary_import_gamepad_layout">Bu işlem mevcut ekran kontrolleri düzeninin üzerine yazacaktır.</string>
-    <string name="summary_export_gamepad_layout">Ekran kontrolleri düzenini JSON olarak dışa aktar</string>
+    <string name="summary_import_gamepad_layout">JSON dosyasından düzen ekleyin veya mevcut bir düzenin üzerine yazın.</string>
+    <string name="summary_export_gamepad_layout">Seçili ekran kontrolleri düzenini JSON olarak dışa aktar</string>
     <string name="category_backup_restore">Yedekleme ve geri yükleme</string>
     <string name="title_backup_export_all">Tüm ayarları dışa aktar</string>
     <string name="summary_backup_export_all">Tüm ayarları, profilleri, ekran kontrolleri ve klavye düzenlerini, özel tuşları ve gizli uygulamaları tek dosyaya kaydeder. Eşleştirilmiş bilgisayarlar dahil değildir.</string>
@@ -296,4 +296,26 @@
     <string name="profile_imported">Profil içe aktarıldı.</string>
     <string name="profile_import_wrong_file">Geçerli bir Artemis profil dosyası değil. Lütfen uygun bir dosya içe aktarın.</string>
     <string name="import_invalid_values">Bu dosyada geçersiz değerler var. Lütfen uygun bir dosya içe aktarın.</string>
+    <string name="title_delete_all_osc_layouts">Tüm özel ekran kontrolleri düzenlerini sil</string>
+    <string name="summary_delete_all_osc_layouts">Tüm özel düzenlerinizi siler. Yerleşik Varsayılan düzen korunur.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Tüm düzenler silinsin mi?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Bu işlem tüm özel ekran kontrolleri düzenlerinizi siler. Yerleşik Varsayılan düzen korunur.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Tümünü sil</string>
+    <string name="toast_delete_all_osc_layouts">Tüm özel ekran kontrolleri düzenleri silindi</string>
+    <string name="osc_layout_default">Varsayılan</string>
+    <string name="title_osc_layout">Ekran kontrolleri düzeni</string>
+    <string name="title_manage_gamepad_layouts">Ekran kontrolleri düzenlerini yönet</string>
+    <string name="summary_manage_gamepad_layouts">Adlandırılmış düzenleri ekleyin, yeniden adlandırın veya silin</string>
+    <string name="osc_layout_add">Yeni düzen ekle</string>
+    <string name="osc_layout_name">Düzen adı</string>
+    <string name="osc_layout_rename">Yeniden adlandır</string>
+    <string name="osc_layout_delete">Sil</string>
+    <string name="osc_layout_delete_confirm">\"%s\" düzeni silinsin mi?</string>
+    <string name="osc_layout_default_fixed">Varsayılan düzen yeniden adlandırılamaz veya silinemez.</string>
+    <string name="osc_layout_import_title">Ekran kontrolleri düzenini içe aktar</string>
+    <string name="osc_layout_import_new">Yeni düzen olarak ekle</string>
+    <string name="osc_layout_import_overwrite">Bir düzenin üzerine yaz</string>
+    <string name="osc_layout_choose_overwrite">Hangi düzenin üzerine yazılsın?</string>
+    <string name="game_menu_switch_gamepad_layout">Ekran kontrolleri düzenini değiştir</string>
+    <string name="osc_layout_switched">Ekran kontrolleri düzeni: %s</string>
 </resources>

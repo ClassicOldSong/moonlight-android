@@ -263,8 +263,8 @@
     <string name="profile_export_done">Profil exportálva.</string>
     <string name="title_import_gamepad_layout">Képernyővezérlő elrendezés importálása (JSON)</string>
     <string name="title_export_gamepad_layout">Képernyővezérlő elrendezés exportálása (JSON)</string>
-    <string name="summary_import_gamepad_layout">Ez felülírja a jelenlegi képernyővezérlő elrendezést.</string>
-    <string name="summary_export_gamepad_layout">A képernyővezérlő elrendezés exportálása JSON-ként</string>
+    <string name="summary_import_gamepad_layout">Elrendezés hozzáadása JSON-fájlból vagy egy meglévő felülírása.</string>
+    <string name="summary_export_gamepad_layout">A kiválasztott képernyővezérlő elrendezés exportálása JSON-ként</string>
     <string name="category_backup_restore">Biztonsági mentés és visszaállítás</string>
     <string name="title_backup_export_all">Összes beállítás exportálása</string>
     <string name="summary_backup_export_all">Minden beállítás, profil, képernyővezérlő- és billentyűzet-elrendezés, speciális gomb és rejtett alkalmazás mentése egy fájlba. A párosított PC-k nem szerepelnek benne.</string>
@@ -282,4 +282,26 @@
     <string name="profile_imported">Profil importálva.</string>
     <string name="profile_import_wrong_file">Nem Artemis profilfájl. Kérjük, érvényes fájlt importáljon.</string>
     <string name="import_invalid_values">Ez a fájl érvénytelen értékeket tartalmaz. Kérjük, érvényes fájlt importáljon.</string>
+    <string name="title_delete_all_osc_layouts">Összes egyéni képernyővezérlő elrendezés törlése</string>
+    <string name="summary_delete_all_osc_layouts">Törli az összes egyéni elrendezést. A beépített Alapértelmezett elrendezés megmarad.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Törli az összes elrendezést?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Ez törli az összes egyéni képernyővezérlő elrendezést. A beépített Alapértelmezett elrendezés megmarad.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Összes törlése</string>
+    <string name="toast_delete_all_osc_layouts">Minden egyéni képernyővezérlő elrendezés törölve</string>
+    <string name="osc_layout_default">Alapértelmezett</string>
+    <string name="title_osc_layout">Képernyővezérlő elrendezés</string>
+    <string name="title_manage_gamepad_layouts">Képernyővezérlő elrendezések kezelése</string>
+    <string name="summary_manage_gamepad_layouts">Elnevezett elrendezések hozzáadása, átnevezése vagy törlése</string>
+    <string name="osc_layout_add">Új elrendezés hozzáadása</string>
+    <string name="osc_layout_name">Elrendezés neve</string>
+    <string name="osc_layout_rename">Átnevezés</string>
+    <string name="osc_layout_delete">Törlés</string>
+    <string name="osc_layout_delete_confirm">Törli a(z) \"%s\" elrendezést?</string>
+    <string name="osc_layout_default_fixed">Az Alapértelmezett elrendezés nem nevezhető át és nem törölhető.</string>
+    <string name="osc_layout_import_title">Képernyővezérlő elrendezés importálása</string>
+    <string name="osc_layout_import_new">Hozzáadás új elrendezésként</string>
+    <string name="osc_layout_import_overwrite">Elrendezés felülírása</string>
+    <string name="osc_layout_choose_overwrite">Melyik elrendezést írja felül?</string>
+    <string name="game_menu_switch_gamepad_layout">Képernyővezérlő elrendezés váltása</string>
+    <string name="osc_layout_switched">Képernyővezérlő elrendezés: %s</string>
 </resources>

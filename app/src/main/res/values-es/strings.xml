@@ -297,8 +297,8 @@
     <string name="profile_export_done">Perfil exportado.</string>
     <string name="title_import_gamepad_layout">Importar diseño de mando en pantalla (JSON)</string>
     <string name="title_export_gamepad_layout">Exportar diseño de mando en pantalla (JSON)</string>
-    <string name="summary_import_gamepad_layout">Esto sobrescribirá el diseño de mando en pantalla actual.</string>
-    <string name="summary_export_gamepad_layout">Exportar el diseño de mando en pantalla como JSON</string>
+    <string name="summary_import_gamepad_layout">Añade un diseño desde un archivo JSON o sobrescribe uno existente.</string>
+    <string name="summary_export_gamepad_layout">Exportar el diseño de mando en pantalla seleccionado como JSON</string>
     <string name="category_backup_restore">Copia de seguridad y restauración</string>
     <string name="title_backup_export_all">Exportar todos los ajustes</string>
     <string name="summary_backup_export_all">Guarda todos los ajustes, perfiles, diseños de mando y teclado en pantalla, teclas especiales y aplicaciones ocultas en un archivo. No incluye los PC emparejados.</string>
@@ -316,4 +316,26 @@
     <string name="profile_imported">Perfil importado.</string>
     <string name="profile_import_wrong_file">No es un archivo de perfil de Artemis. Por favor, importa un archivo válido.</string>
     <string name="import_invalid_values">Este archivo tiene valores no válidos. Por favor, importa un archivo válido.</string>
+    <string name="title_delete_all_osc_layouts">Eliminar todos los diseños personalizados de mando en pantalla</string>
+    <string name="summary_delete_all_osc_layouts">Elimina todos tus diseños personalizados. El diseño Predeterminado integrado se mantiene.</string>
+    <string name="dialog_title_delete_all_osc_layouts">¿Eliminar todos los diseños?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Esto elimina todos tus diseños personalizados de mando en pantalla. El diseño Predeterminado integrado se mantiene.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Eliminar todo</string>
+    <string name="toast_delete_all_osc_layouts">Se eliminaron todos los diseños personalizados de mando en pantalla</string>
+    <string name="osc_layout_default">Predeterminado</string>
+    <string name="title_osc_layout">Diseño de mando en pantalla</string>
+    <string name="title_manage_gamepad_layouts">Gestionar diseños de mando en pantalla</string>
+    <string name="summary_manage_gamepad_layouts">Añadir, renombrar o eliminar diseños con nombre</string>
+    <string name="osc_layout_add">Añadir nuevo diseño</string>
+    <string name="osc_layout_name">Nombre del diseño</string>
+    <string name="osc_layout_rename">Renombrar</string>
+    <string name="osc_layout_delete">Eliminar</string>
+    <string name="osc_layout_delete_confirm">¿Eliminar diseño \"%s\"?</string>
+    <string name="osc_layout_default_fixed">El diseño Predeterminado no se puede renombrar ni eliminar.</string>
+    <string name="osc_layout_import_title">Importar diseño de mando en pantalla</string>
+    <string name="osc_layout_import_new">Añadir como diseño nuevo</string>
+    <string name="osc_layout_import_overwrite">Sobrescribir un diseño</string>
+    <string name="osc_layout_choose_overwrite">¿Qué diseño sobrescribir?</string>
+    <string name="game_menu_switch_gamepad_layout">Cambiar diseño de mando en pantalla</string>
+    <string name="osc_layout_switched">Diseño de mando en pantalla: %s</string>
 </resources>

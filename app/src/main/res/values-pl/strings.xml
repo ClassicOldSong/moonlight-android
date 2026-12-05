@@ -276,8 +276,8 @@
     <string name="profile_export_done">Wyeksportowano profil.</string>
     <string name="title_import_gamepad_layout">Importuj układ kontrolera ekranowego (JSON)</string>
     <string name="title_export_gamepad_layout">Eksportuj układ kontrolera ekranowego (JSON)</string>
-    <string name="summary_import_gamepad_layout">Spowoduje to nadpisanie bieżącego układu kontrolera ekranowego.</string>
-    <string name="summary_export_gamepad_layout">Eksportuj układ kontrolera ekranowego jako JSON</string>
+    <string name="summary_import_gamepad_layout">Dodaj układ z pliku JSON lub nadpisz istniejący.</string>
+    <string name="summary_export_gamepad_layout">Eksportuj wybrany układ kontrolera ekranowego jako JSON</string>
     <string name="category_backup_restore">Kopia zapasowa i przywracanie</string>
     <string name="title_backup_export_all">Eksportuj wszystkie ustawienia</string>
     <string name="summary_backup_export_all">Zapisz wszystkie ustawienia, profile, układy kontrolera ekranowego i klawiatury, klawisze specjalne oraz ukryte aplikacje w jednym pliku. Sparowane komputery nie są uwzględniane.</string>
@@ -295,4 +295,26 @@
     <string name="profile_imported">Zaimportowano profil.</string>
     <string name="profile_import_wrong_file">To nie jest plik profilu Artemis. Zaimportuj właściwy plik.</string>
     <string name="import_invalid_values">Ten plik zawiera nieprawidłowe wartości. Zaimportuj właściwy plik.</string>
+    <string name="title_delete_all_osc_layouts">Usuń wszystkie własne układy kontrolera ekranowego</string>
+    <string name="summary_delete_all_osc_layouts">Usuwa wszystkie własne układy. Wbudowany układ Domyślny pozostaje.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Usunąć wszystkie układy?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Spowoduje to usunięcie wszystkich własnych układów kontrolera ekranowego. Wbudowany układ Domyślny pozostaje.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Usuń wszystkie</string>
+    <string name="toast_delete_all_osc_layouts">Usunięto wszystkie własne układy kontrolera ekranowego</string>
+    <string name="osc_layout_default">Domyślny</string>
+    <string name="title_osc_layout">Układ kontrolera ekranowego</string>
+    <string name="title_manage_gamepad_layouts">Zarządzaj układami kontrolera ekranowego</string>
+    <string name="summary_manage_gamepad_layouts">Dodawaj, zmieniaj nazwy lub usuwaj nazwane układy</string>
+    <string name="osc_layout_add">Dodaj nowy układ</string>
+    <string name="osc_layout_name">Nazwa układu</string>
+    <string name="osc_layout_rename">Zmień nazwę</string>
+    <string name="osc_layout_delete">Usuń</string>
+    <string name="osc_layout_delete_confirm">Usunąć układ \"%s\"?</string>
+    <string name="osc_layout_default_fixed">Układu Domyślny nie można przemianować ani usunąć.</string>
+    <string name="osc_layout_import_title">Importuj układ kontrolera ekranowego</string>
+    <string name="osc_layout_import_new">Dodaj jako nowy układ</string>
+    <string name="osc_layout_import_overwrite">Nadpisz układ</string>
+    <string name="osc_layout_choose_overwrite">Który układ nadpisać?</string>
+    <string name="game_menu_switch_gamepad_layout">Przełącz układ kontrolera ekranowego</string>
+    <string name="osc_layout_switched">Układ kontrolera ekranowego: %s</string>
 </resources>

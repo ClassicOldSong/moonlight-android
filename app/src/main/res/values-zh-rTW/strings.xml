@@ -795,8 +795,8 @@
     <string name="profile_export_done">已匯出設定檔。</string>
     <string name="title_import_gamepad_layout">匯入螢幕控制版面（JSON）</string>
     <string name="title_export_gamepad_layout">匯出螢幕控制版面（JSON）</string>
-    <string name="summary_import_gamepad_layout">這會覆寫目前的螢幕控制版面。</string>
-    <string name="summary_export_gamepad_layout">將螢幕控制版面匯出為 JSON</string>
+    <string name="summary_import_gamepad_layout">從 JSON 檔案新增版面，或覆寫現有版面。</string>
+    <string name="summary_export_gamepad_layout">將選取的螢幕控制版面匯出為 JSON</string>
     <string name="category_backup_restore">備份與還原</string>
     <string name="title_backup_export_all">匯出所有設定</string>
     <string name="summary_backup_export_all">將所有設定、設定檔、螢幕控制與鍵盤佈局、特殊按鍵及隱藏應用程式儲存至單一檔案。不包含已配對的電腦。</string>
@@ -814,4 +814,26 @@
     <string name="profile_imported">已匯入設定檔。</string>
     <string name="profile_import_wrong_file">這不是 Artemis 設定檔，請匯入正確的檔案。</string>
     <string name="import_invalid_values">此檔案包含無效數值，請匯入正確的檔案。</string>
+    <string name="title_delete_all_osc_layouts">刪除所有自訂螢幕控制版面</string>
+    <string name="summary_delete_all_osc_layouts">刪除您的所有自訂版面。內建的「預設」版面將會保留。</string>
+    <string name="dialog_title_delete_all_osc_layouts">刪除所有版面？</string>
+    <string name="dialog_text_delete_all_osc_layouts">這會刪除您的所有自訂螢幕控制版面。內建的「預設」版面將會保留。</string>
+    <string name="dialog_button_delete_all_osc_layouts">全部刪除</string>
+    <string name="toast_delete_all_osc_layouts">已刪除所有自訂螢幕控制版面</string>
+    <string name="osc_layout_default">預設</string>
+    <string name="title_osc_layout">螢幕控制版面</string>
+    <string name="title_manage_gamepad_layouts">管理螢幕控制版面</string>
+    <string name="summary_manage_gamepad_layouts">新增、重新命名或刪除已命名的版面</string>
+    <string name="osc_layout_add">新增版面</string>
+    <string name="osc_layout_name">版面名稱</string>
+    <string name="osc_layout_rename">重新命名</string>
+    <string name="osc_layout_delete">刪除</string>
+    <string name="osc_layout_delete_confirm">刪除版面「%s」？</string>
+    <string name="osc_layout_default_fixed">「預設」版面無法重新命名或刪除。</string>
+    <string name="osc_layout_import_title">匯入螢幕控制版面</string>
+    <string name="osc_layout_import_new">新增為新版面</string>
+    <string name="osc_layout_import_overwrite">覆寫現有版面</string>
+    <string name="osc_layout_choose_overwrite">要覆寫哪一個版面？</string>
+    <string name="game_menu_switch_gamepad_layout">切換螢幕控制版面</string>
+    <string name="osc_layout_switched">螢幕控制版面：%s</string>
 </resources>

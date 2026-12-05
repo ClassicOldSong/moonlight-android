@@ -216,8 +216,8 @@
     <string name="profile_export_done">Το προφίλ εξήχθη.</string>
     <string name="title_import_gamepad_layout">Εισαγωγή διάταξης χειριστηρίου οθόνης (JSON)</string>
     <string name="title_export_gamepad_layout">Εξαγωγή διάταξης χειριστηρίου οθόνης (JSON)</string>
-    <string name="summary_import_gamepad_layout">Αυτό θα αντικαταστήσει την τρέχουσα διάταξη χειριστηρίου οθόνης.</string>
-    <string name="summary_export_gamepad_layout">Εξαγωγή της διάταξης χειριστηρίου οθόνης ως JSON</string>
+    <string name="summary_import_gamepad_layout">Προσθέστε μια διάταξη από αρχείο JSON ή αντικαταστήστε μια υπάρχουσα.</string>
+    <string name="summary_export_gamepad_layout">Εξαγωγή της επιλεγμένης διάταξης χειριστηρίου οθόνης ως JSON</string>
     <string name="category_backup_restore">Αντίγραφα ασφαλείας &amp; επαναφορά</string>
     <string name="title_backup_export_all">Εξαγωγή όλων των ρυθμίσεων</string>
     <string name="summary_backup_export_all">Αποθηκεύει κάθε ρύθμιση, προφίλ, διάταξη χειριστηρίου και πληκτρολογίου οθόνης, ειδικό πλήκτρο και κρυφή εφαρμογή σε ένα αρχείο. Οι συζευγμένοι υπολογιστές δεν περιλαμβάνονται.</string>
@@ -235,4 +235,26 @@
     <string name="profile_imported">Το προφίλ εισήχθη.</string>
     <string name="profile_import_wrong_file">Δεν είναι αρχείο προφίλ του Artemis. Εισαγάγετε ένα έγκυρο αρχείο.</string>
     <string name="import_invalid_values">Αυτό το αρχείο περιέχει μη έγκυρες τιμές. Εισαγάγετε ένα έγκυρο αρχείο.</string>
+    <string name="title_delete_all_osc_layouts">Διαγραφή όλων των προσαρμοσμένων διατάξεων χειριστηρίου οθόνης</string>
+    <string name="summary_delete_all_osc_layouts">Διαγράφει όλες τις προσαρμοσμένες διατάξεις σας. Η ενσωματωμένη προεπιλεγμένη διάταξη παραμένει.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Διαγραφή όλων των διατάξεων;</string>
+    <string name="dialog_text_delete_all_osc_layouts">Αυτό διαγράφει όλες τις προσαρμοσμένες διατάξεις χειριστηρίου οθόνης. Η ενσωματωμένη προεπιλεγμένη διάταξη παραμένει.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Διαγραφή όλων</string>
+    <string name="toast_delete_all_osc_layouts">Όλες οι προσαρμοσμένες διατάξεις χειριστηρίου οθόνης διαγράφηκαν</string>
+    <string name="osc_layout_default">Προεπιλογή</string>
+    <string name="title_osc_layout">Διάταξη χειριστηρίου οθόνης</string>
+    <string name="title_manage_gamepad_layouts">Διαχείριση διατάξεων χειριστηρίου οθόνης</string>
+    <string name="summary_manage_gamepad_layouts">Προσθήκη, μετονομασία ή διαγραφή ονομασμένων διατάξεων</string>
+    <string name="osc_layout_add">Προσθήκη νέας διάταξης</string>
+    <string name="osc_layout_name">Όνομα διάταξης</string>
+    <string name="osc_layout_rename">Μετονομασία</string>
+    <string name="osc_layout_delete">Διαγραφή</string>
+    <string name="osc_layout_delete_confirm">Διαγραφή διάταξης \"%s\";</string>
+    <string name="osc_layout_default_fixed">Η προεπιλεγμένη διάταξη δεν μπορεί να μετονομαστεί ή να διαγραφεί.</string>
+    <string name="osc_layout_import_title">Εισαγωγή διάταξης χειριστηρίου οθόνης</string>
+    <string name="osc_layout_import_new">Προσθήκη ως νέα διάταξη</string>
+    <string name="osc_layout_import_overwrite">Αντικατάσταση διάταξης</string>
+    <string name="osc_layout_choose_overwrite">Ποια διάταξη να αντικατασταθεί;</string>
+    <string name="game_menu_switch_gamepad_layout">Εναλλαγή διάταξης χειριστηρίου οθόνης</string>
+    <string name="osc_layout_switched">Διάταξη χειριστηρίου οθόνης: %s</string>
 </resources>

@@ -641,8 +641,8 @@
     <string name="profile_export_done">Đã xuất hồ sơ.</string>
     <string name="title_import_gamepad_layout">Nhập bố cục điều khiển trên màn hình (JSON)</string>
     <string name="title_export_gamepad_layout">Xuất bố cục điều khiển trên màn hình (JSON)</string>
-    <string name="summary_import_gamepad_layout">Thao tác này sẽ ghi đè bố cục điều khiển trên màn hình hiện tại.</string>
-    <string name="summary_export_gamepad_layout">Xuất bố cục điều khiển trên màn hình dưới dạng JSON</string>
+    <string name="summary_import_gamepad_layout">Thêm bố cục từ tệp JSON hoặc ghi đè một bố cục hiện có.</string>
+    <string name="summary_export_gamepad_layout">Xuất bố cục điều khiển trên màn hình đã chọn dưới dạng JSON</string>
     <string name="category_backup_restore">Sao lưu &amp; khôi phục</string>
     <string name="title_backup_export_all">Xuất toàn bộ cài đặt</string>
     <string name="summary_backup_export_all">Lưu mọi cài đặt, hồ sơ, bố cục điều khiển trên màn hình và bàn phím ảo, phím đặc biệt và ứng dụng đã ẩn vào một tệp. Không bao gồm PC đã ghép nối.</string>
@@ -660,4 +660,26 @@
     <string name="profile_imported">Đã nhập hồ sơ.</string>
     <string name="profile_import_wrong_file">Không phải tệp hồ sơ của Artemis. Vui lòng nhập tệp hợp lệ.</string>
     <string name="import_invalid_values">Tệp này có giá trị không hợp lệ. Vui lòng nhập tệp hợp lệ.</string>
+    <string name="title_delete_all_osc_layouts">Xóa tất cả bố cục điều khiển trên màn hình tùy chỉnh</string>
+    <string name="summary_delete_all_osc_layouts">Xóa tất cả bố cục tùy chỉnh của bạn. Bố cục Mặc định tích hợp sẵn vẫn được giữ lại.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Xóa tất cả bố cục?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Thao tác này sẽ xóa tất cả bố cục điều khiển trên màn hình tùy chỉnh của bạn. Bố cục Mặc định tích hợp sẵn vẫn được giữ lại.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Xóa tất cả</string>
+    <string name="toast_delete_all_osc_layouts">Đã xóa tất cả bố cục điều khiển trên màn hình tùy chỉnh</string>
+    <string name="osc_layout_default">Mặc định</string>
+    <string name="title_osc_layout">Bố cục điều khiển trên màn hình</string>
+    <string name="title_manage_gamepad_layouts">Quản lý bố cục điều khiển trên màn hình</string>
+    <string name="summary_manage_gamepad_layouts">Thêm, đổi tên hoặc xóa các bố cục đã đặt tên</string>
+    <string name="osc_layout_add">Thêm bố cục mới</string>
+    <string name="osc_layout_name">Tên bố cục</string>
+    <string name="osc_layout_rename">Đổi tên</string>
+    <string name="osc_layout_delete">Xóa</string>
+    <string name="osc_layout_delete_confirm">Xóa bố cục \"%s\"?</string>
+    <string name="osc_layout_default_fixed">Không thể đổi tên hoặc xóa bố cục Mặc định.</string>
+    <string name="osc_layout_import_title">Nhập bố cục điều khiển trên màn hình</string>
+    <string name="osc_layout_import_new">Thêm làm bố cục mới</string>
+    <string name="osc_layout_import_overwrite">Ghi đè một bố cục</string>
+    <string name="osc_layout_choose_overwrite">Ghi đè bố cục nào?</string>
+    <string name="game_menu_switch_gamepad_layout">Đổi bố cục điều khiển trên màn hình</string>
+    <string name="osc_layout_switched">Bố cục điều khiển trên màn hình: %s</string>
 </resources>

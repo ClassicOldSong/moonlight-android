@@ -227,8 +227,8 @@
     <string name="profile_export_done">Profiel geëxporteerd.</string>
     <string name="title_import_gamepad_layout">On-screen controllerlayout importeren (JSON)</string>
     <string name="title_export_gamepad_layout">On-screen controllerlayout exporteren (JSON)</string>
-    <string name="summary_import_gamepad_layout">Dit overschrijft de huidige on-screen controllerlayout.</string>
-    <string name="summary_export_gamepad_layout">Exporteer de on-screen controllerlayout als JSON</string>
+    <string name="summary_import_gamepad_layout">Voeg een layout toe vanuit een JSON-bestand of overschrijf er een.</string>
+    <string name="summary_export_gamepad_layout">Exporteer de geselecteerde on-screen controllerlayout als JSON</string>
     <string name="category_backup_restore">Back-up en herstel</string>
     <string name="title_backup_export_all">Alle instellingen exporteren</string>
     <string name="summary_backup_export_all">Sla elke instelling, elk profiel, elke on-screen controller- en toetsenbordlayout, speciale toets en verborgen app op in één bestand. Gekoppelde pc\'s worden niet meegenomen.</string>
@@ -246,4 +246,26 @@
     <string name="profile_imported">Profiel geïmporteerd.</string>
     <string name="profile_import_wrong_file">Geen Artemis-profielbestand. Importeer een geldig bestand.</string>
     <string name="import_invalid_values">Dit bestand bevat ongeldige waarden. Importeer een geldig bestand.</string>
+    <string name="title_delete_all_osc_layouts">Alle aangepaste on-screen controllerlayouts verwijderen</string>
+    <string name="summary_delete_all_osc_layouts">Verwijdert al uw aangepaste layouts. De ingebouwde standaardlayout blijft behouden.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Alle layouts verwijderen?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Hiermee verwijdert u al uw aangepaste on-screen controllerlayouts. De ingebouwde standaardlayout blijft behouden.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Alles verwijderen</string>
+    <string name="toast_delete_all_osc_layouts">Alle aangepaste on-screen controllerlayouts verwijderd</string>
+    <string name="osc_layout_default">Standaard</string>
+    <string name="title_osc_layout">On-screen controllerlayout</string>
+    <string name="title_manage_gamepad_layouts">On-screen controllerlayouts beheren</string>
+    <string name="summary_manage_gamepad_layouts">Benoemde layouts toevoegen, hernoemen of verwijderen</string>
+    <string name="osc_layout_add">Nieuwe layout toevoegen</string>
+    <string name="osc_layout_name">Layoutnaam</string>
+    <string name="osc_layout_rename">Hernoemen</string>
+    <string name="osc_layout_delete">Verwijderen</string>
+    <string name="osc_layout_delete_confirm">Layout \"%s\" verwijderen?</string>
+    <string name="osc_layout_default_fixed">De standaardlayout kan niet worden hernoemd of verwijderd.</string>
+    <string name="osc_layout_import_title">On-screen controllerlayout importeren</string>
+    <string name="osc_layout_import_new">Als nieuwe layout toevoegen</string>
+    <string name="osc_layout_import_overwrite">Een layout overschrijven</string>
+    <string name="osc_layout_choose_overwrite">Welke layout overschrijven?</string>
+    <string name="game_menu_switch_gamepad_layout">On-screen controllerlayout wisselen</string>
+    <string name="osc_layout_switched">On-screen controllerlayout: %s</string>
 </resources>

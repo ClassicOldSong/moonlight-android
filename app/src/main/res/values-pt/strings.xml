@@ -258,8 +258,8 @@
     <string name="profile_export_done">Perfil exportado.</string>
     <string name="title_import_gamepad_layout">Importar layout do controle de ecrã (JSON)</string>
     <string name="title_export_gamepad_layout">Exportar layout do controle de ecrã (JSON)</string>
-    <string name="summary_import_gamepad_layout">Isto irá substituir o layout do controle de ecrã atual.</string>
-    <string name="summary_export_gamepad_layout">Exportar o layout do controle de ecrã como JSON</string>
+    <string name="summary_import_gamepad_layout">Adicionar um layout a partir de um ficheiro JSON ou substituir um existente.</string>
+    <string name="summary_export_gamepad_layout">Exportar o layout do controle de ecrã selecionado como JSON</string>
     <string name="category_backup_restore">Cópia de segurança e restauro</string>
     <string name="title_backup_export_all">Exportar todas as configurações</string>
     <string name="summary_backup_export_all">Guardar todas as configurações, perfis, layouts do controle de ecrã e teclado, teclas especiais e apps ocultas num único ficheiro. PCs pareados não são incluídos.</string>
@@ -277,4 +277,26 @@
     <string name="profile_imported">Perfil importado.</string>
     <string name="profile_import_wrong_file">Não é um ficheiro de perfil do Artemis. Importe um ficheiro válido.</string>
     <string name="import_invalid_values">Este ficheiro contém valores inválidos. Importe um ficheiro válido.</string>
+    <string name="title_delete_all_osc_layouts">Apagar todos os layouts personalizados do controle de ecrã</string>
+    <string name="summary_delete_all_osc_layouts">Apaga todos os seus layouts personalizados. O layout Padrão integrado mantém-se.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Apagar todos os layouts?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Isto apaga todos os seus layouts personalizados do controle de ecrã. O layout Padrão integrado mantém-se.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Apagar tudo</string>
+    <string name="toast_delete_all_osc_layouts">Todos os layouts personalizados do controle de ecrã foram apagados</string>
+    <string name="osc_layout_default">Padrão</string>
+    <string name="title_osc_layout">Layout do controle de ecrã</string>
+    <string name="title_manage_gamepad_layouts">Gerir layouts do controle de ecrã</string>
+    <string name="summary_manage_gamepad_layouts">Adicionar, renomear ou apagar layouts com nome</string>
+    <string name="osc_layout_add">Adicionar novo layout</string>
+    <string name="osc_layout_name">Nome do layout</string>
+    <string name="osc_layout_rename">Renomear</string>
+    <string name="osc_layout_delete">Apagar</string>
+    <string name="osc_layout_delete_confirm">Apagar o layout \"%s\"?</string>
+    <string name="osc_layout_default_fixed">O layout Padrão não pode ser renomeado nem apagado.</string>
+    <string name="osc_layout_import_title">Importar layout do controle de ecrã</string>
+    <string name="osc_layout_import_new">Adicionar como novo layout</string>
+    <string name="osc_layout_import_overwrite">Substituir um layout</string>
+    <string name="osc_layout_choose_overwrite">Qual layout deseja substituir?</string>
+    <string name="game_menu_switch_gamepad_layout">Mudar layout do controle de ecrã</string>
+    <string name="osc_layout_switched">Layout do controle de ecrã: %s</string>
 </resources>

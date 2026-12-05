@@ -251,8 +251,8 @@
     <string name="profile_export_done">Profil exportován.</string>
     <string name="title_import_gamepad_layout">Importovat rozložení ovladače na obrazovce (JSON)</string>
     <string name="title_export_gamepad_layout">Exportovat rozložení ovladače na obrazovce (JSON)</string>
-    <string name="summary_import_gamepad_layout">Tímto přepíšete aktuální rozložení ovladače na obrazovce.</string>
-    <string name="summary_export_gamepad_layout">Exportovat rozložení ovladače na obrazovce jako JSON</string>
+    <string name="summary_import_gamepad_layout">Přidejte rozložení ze souboru JSON nebo přepište stávající.</string>
+    <string name="summary_export_gamepad_layout">Exportovat vybrané rozložení ovladače na obrazovce jako JSON</string>
     <string name="category_backup_restore">Záloha a obnova</string>
     <string name="title_backup_export_all">Exportovat všechna nastavení</string>
     <string name="summary_backup_export_all">Uloží všechna nastavení, profily, rozložení ovladače a klávesnice na obrazovce, speciální klávesy a skryté aplikace do jednoho souboru. Spárované počítače nejsou zahrnuty.</string>
@@ -270,4 +270,26 @@
     <string name="profile_imported">Profil importován.</string>
     <string name="profile_import_wrong_file">Toto není soubor profilu Artemis. Importujte prosím platný soubor.</string>
     <string name="import_invalid_values">Tento soubor obsahuje neplatné hodnoty. Importujte prosím platný soubor.</string>
+    <string name="title_delete_all_osc_layouts">Smazat všechna vlastní rozložení ovladače na obrazovce</string>
+    <string name="summary_delete_all_osc_layouts">Smaže všechna vaše vlastní rozložení. Vestavěné výchozí rozložení zůstane.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Smazat všechna rozložení?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Tímto smažete všechna vlastní rozložení ovladače na obrazovce. Vestavěné výchozí rozložení zůstane.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Smazat vše</string>
+    <string name="toast_delete_all_osc_layouts">Všechna vlastní rozložení ovladače na obrazovce smazána</string>
+    <string name="osc_layout_default">Výchozí</string>
+    <string name="title_osc_layout">Rozložení ovladače na obrazovce</string>
+    <string name="title_manage_gamepad_layouts">Správa rozložení ovladače na obrazovce</string>
+    <string name="summary_manage_gamepad_layouts">Přidat, přejmenovat nebo smazat pojmenovaná rozložení</string>
+    <string name="osc_layout_add">Přidat nové rozložení</string>
+    <string name="osc_layout_name">Název rozložení</string>
+    <string name="osc_layout_rename">Přejmenovat</string>
+    <string name="osc_layout_delete">Smazat</string>
+    <string name="osc_layout_delete_confirm">Smazat rozložení \"%s\"?</string>
+    <string name="osc_layout_default_fixed">Výchozí rozložení nelze přejmenovat ani smazat.</string>
+    <string name="osc_layout_import_title">Importovat rozložení ovladače na obrazovce</string>
+    <string name="osc_layout_import_new">Přidat jako nové rozložení</string>
+    <string name="osc_layout_import_overwrite">Přepsat rozložení</string>
+    <string name="osc_layout_choose_overwrite">Které rozložení přepsat?</string>
+    <string name="game_menu_switch_gamepad_layout">Přepnout rozložení ovladače na obrazovce</string>
+    <string name="osc_layout_switched">Rozložení ovladače na obrazovce: %s</string>
 </resources>

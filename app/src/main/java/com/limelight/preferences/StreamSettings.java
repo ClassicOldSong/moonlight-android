@@ -22,6 +22,10 @@ import androidx.fragment.app.DialogFragment;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.util.Consumer;
+import android.provider.OpenableColumns;
+import com.limelight.binding.input.virtual_controller.GamepadLayouts;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
@@ -61,7 +65,10 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Iterator;
 import java.util.Map;
 
@@ -829,12 +836,23 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            refreshGamepadLayoutList();
+
+            _pref = findPreference("manage_gamepad_layouts");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    showManageGamepadLayouts();
+                    return true;
+                });
+            }
+
             _pref = findPreference("export_gamepad_file");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                     @Override
                     public boolean onPreferenceClick(Preference preference) {
-                        return exportPrefsAsJson(com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.OSC_PREFERENCE, R.string.title_export_gamepad_layout);
+                        String layout = selectedGamepadLayout();
+                        return exportPrefsAsJson(layout, GamepadLayouts.list(requireActivity()).get(layout), R.string.title_export_gamepad_layout);
                     }
                 });
             }
@@ -1089,16 +1107,13 @@ public class StreamSettings extends AppCompatActivity {
                         com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.checkLayoutEntry(key,
                                 value instanceof JSONObject ? value.toString() : value);
                     }
-                    SharedPreferences.Editor prefEditor = requireActivity().getSharedPreferences(
-                            com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.OSC_PREFERENCE, Activity.MODE_PRIVATE).edit();
-                    prefEditor.clear();
+                    Map<String, String> content = new HashMap<>();
                     it = object.keys();
                     while (it.hasNext()) {
                         String key = it.next();
-                        prefEditor.putString(key, object.getString(key));
+                        content.put(key, object.getString(key));
                     }
-                    prefEditor.apply();
-                    Toast.makeText(getActivity(), getString(R.string.pref_import_success), Toast.LENGTH_SHORT).show();
+                    importGamepadLayout(content, importName(data.getData()));
                 } catch (Exception e) {
                     e.printStackTrace();
                     Toast.makeText(getActivity(), getString(R.string.wrong_import_format), Toast.LENGTH_SHORT).show();
@@ -1165,16 +1180,148 @@ public class StreamSettings extends AppCompatActivity {
         }
 
         // Writes the named SharedPreferences file as JSON to the cache and opens the share sheet.
-        private boolean exportPrefsAsJson(String name) {
-            return exportPrefsAsJson(name, R.string.pref_save_keyboard_profile);
+        private String selectedGamepadLayout() {
+            String file = getPrefs().getString(GamepadLayouts.ACTIVE_KEY, GamepadLayouts.DEFAULT);
+            return GamepadLayouts.list(requireActivity()).containsKey(file) ? file : GamepadLayouts.DEFAULT;
         }
 
-        private boolean exportPrefsAsJson(String name, int chooserTitle) {
+        /** Fills the layout list; names are user data, so they cannot come from XML. */
+        void refreshGamepadLayoutList() {
+            ListPreference list = findPreference(GamepadLayouts.ACTIVE_KEY);
+            if (list == null) return;
+            Map<String, String> layouts = GamepadLayouts.list(requireActivity());
+            list.setEntries(layouts.values().toArray(new CharSequence[0]));
+            list.setEntryValues(layouts.keySet().toArray(new CharSequence[0]));
+            // The "%s" summary is only redrawn when the summary itself changes, e.g. after a rename
+            list.setSummary(null);
+            list.setSummary("%s");
+            if (list.getValue() != null && !layouts.containsKey(list.getValue())) {
+                list.setValue(GamepadLayouts.DEFAULT);
+            }
+        }
+
+        private void selectGamepadLayout(String file) {
+            refreshGamepadLayoutList();
+            ListPreference list = findPreference(GamepadLayouts.ACTIVE_KEY);
+            if (list != null) {
+                list.setValue(file);
+            } else {
+                getPrefs().edit().putString(GamepadLayouts.ACTIVE_KEY, file).apply();
+            }
+        }
+
+        private void askLayoutName(String initial, Consumer<String> done) {
+            EditText input = new EditText(requireActivity());
+            input.setSingleLine(true);
+            input.setHint(R.string.osc_layout_name);
+            if (initial != null) input.setText(initial);
+            new AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.osc_layout_name)
+                    .setView(input)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> {
+                        String name = input.getText().toString().trim();
+                        if (!name.isEmpty()) done.accept(name);
+                    })
+                    .show();
+        }
+
+        private void showManageGamepadLayouts() {
+            Context c = requireActivity();
+            Map<String, String> layouts = GamepadLayouts.list(c);
+            List<String> files = new ArrayList<>(layouts.keySet());
+            List<String> names = new ArrayList<>(layouts.values());
+            List<String> items = new ArrayList<>(names);
+            items.add(getString(R.string.osc_layout_add));
+            new AlertDialog.Builder(c)
+                    .setTitle(R.string.title_manage_gamepad_layouts)
+                    .setItems(items.toArray(new CharSequence[0]), (d, which) -> {
+                        if (which == files.size()) {
+                            // A new layout starts as a copy of the selected one
+                            askLayoutName(null, name -> selectGamepadLayout(
+                                    GamepadLayouts.add(c, name, GamepadLayouts.content(c, selectedGamepadLayout()))));
+                            return;
+                        }
+                        String file = files.get(which);
+                        String name = names.get(which);
+                        if (!GamepadLayouts.isLayoutFile(file)) {
+                            Toast.makeText(c, R.string.osc_layout_default_fixed, Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        new AlertDialog.Builder(c)
+                                .setTitle(name)
+                                .setItems(new CharSequence[]{getString(R.string.osc_layout_rename), getString(R.string.osc_layout_delete)}, (d2, action) -> {
+                                    if (action == 0) {
+                                        askLayoutName(name, newName -> {
+                                            GamepadLayouts.rename(c, file, newName);
+                                            refreshGamepadLayoutList();
+                                        });
+                                    } else {
+                                        new AlertDialog.Builder(c)
+                                                .setMessage(getString(R.string.osc_layout_delete_confirm, name))
+                                                .setNegativeButton(android.R.string.cancel, null)
+                                                .setPositiveButton(R.string.osc_layout_delete, (d3, w) -> {
+                                                    GamepadLayouts.delete(c, file);
+                                                    refreshGamepadLayoutList();
+                                                })
+                                                .show();
+                                    }
+                                })
+                                .show();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private void importGamepadLayout(Map<String, String> content, String suggestedName) {
+            Context c = requireActivity();
+            new AlertDialog.Builder(c)
+                    .setTitle(R.string.osc_layout_import_title)
+                    .setItems(new CharSequence[]{getString(R.string.osc_layout_import_new), getString(R.string.osc_layout_import_overwrite)}, (d, which) -> {
+                        if (which == 0) {
+                            askLayoutName(suggestedName, name -> {
+                                selectGamepadLayout(GamepadLayouts.add(c, name, content));
+                                Toast.makeText(c, R.string.pref_import_success, Toast.LENGTH_SHORT).show();
+                            });
+                            return;
+                        }
+                        Map<String, String> layouts = GamepadLayouts.list(c);
+                        List<String> files = new ArrayList<>(layouts.keySet());
+                        new AlertDialog.Builder(c)
+                                .setTitle(R.string.osc_layout_choose_overwrite)
+                                .setItems(layouts.values().toArray(new CharSequence[0]), (d2, i) -> {
+                                    GamepadLayouts.replaceContent(c, files.get(i), content);
+                                    Toast.makeText(c, R.string.pref_import_success, Toast.LENGTH_SHORT).show();
+                                })
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        /** The picked file's name without extension, used as the suggested layout name. */
+        private String importName(Uri uri) {
+            try (android.database.Cursor cursor = requireActivity().getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    String name = cursor.getString(0);
+                    if (name != null) return name.replaceFirst("\\.json$", "");
+                }
+            } catch (Exception ignored) {
+            }
+            return null;
+        }
+
+        private boolean exportPrefsAsJson(String name) {
+            return exportPrefsAsJson(name, name, R.string.pref_save_keyboard_profile);
+        }
+
+        private boolean exportPrefsAsJson(String name, String fileName, int chooserTitle) {
             File file = new File(requireActivity().getExternalCacheDir(),"export_settings");
             if(!file.exists()){
                 file.mkdir();
             }
-            File file1= getJsonContent(requireActivity(),file,name);
+            File file1= getJsonContent(requireActivity(),file,name,fileName);
             if(file1==null){
                 Toast.makeText(requireActivity(),getString(R.string.pref_error_occurred),Toast.LENGTH_SHORT).show();
                 return false;
@@ -1189,10 +1336,11 @@ public class StreamSettings extends AppCompatActivity {
             return false;
         }
 
-        private File getJsonContent(Context context,File file,String name){
+        private File getJsonContent(Context context,File file,String name,String fileName){
             SharedPreferences pref = context.getSharedPreferences(name, Activity.MODE_PRIVATE);
             Map<String,?> map = pref.getAll();
-            File file1= new File(file,name+".json");
+            // Only characters a file name cannot hold; keeps upstream's keyboard export names unchanged
+            File file1= new File(file,fileName.replaceAll("[\\\\/:*?\"<>|]", "_")+".json");
             String jsonStr=new Gson().toJson(map);
             if(!FileUriUtils.writerFileString(file1,jsonStr)){
                 return null;

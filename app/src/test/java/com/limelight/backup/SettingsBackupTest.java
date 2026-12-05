@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.limelight.binding.input.virtual_controller.GamepadLayouts;
 import com.limelight.profiles.PrefRules;
 import com.limelight.profiles.ProfileJson;
 import com.limelight.profiles.ProfilesManager;
@@ -20,7 +21,9 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
+import java.io.File;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -209,5 +212,24 @@ public class SettingsBackupTest {
         } catch (IllegalArgumentException expected) {
             // ok
         }
+    }
+
+    @Test
+    public void backupRoundTripKeepsNamedLayouts() throws Exception {
+        Context c = ApplicationProvider.getApplicationContext();
+        String file = GamepadLayouts.add(c, "Racing", Collections.singletonMap("1", "{\"LEFT\":1}"));
+        String backup = SettingsBackup.export(c);
+        GamepadLayouts.delete(c, file);
+        assertFalse(GamepadLayouts.list(c).containsKey(file));
+
+        SettingsBackup.restore(c, backup);
+        assertEquals("Racing", GamepadLayouts.list(c).get(file));
+        assertEquals("{\"LEFT\":1}", GamepadLayouts.content(c, file).get("1"));
+
+        String evil = "{\"artemisBackupVersion\":1,\"prefs\":{\"OSC_Layout_../evil\":"
+                + "{\"1\":{\"t\":\"string\",\"v\":\"x\"}}},\"profiles\":null}";
+        SettingsBackup.restore(c, evil);
+        assertFalse(GamepadLayouts.list(c).containsKey("OSC_Layout_../evil"));
+        assertFalse(new File(c.getApplicationInfo().dataDir, "shared_prefs/OSC_Layout_../evil.xml").exists());
     }
 }

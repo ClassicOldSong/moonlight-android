@@ -212,8 +212,8 @@
     <string name="profile_export_done">Profil eksportert.</string>
     <string name="title_import_gamepad_layout">Importer oppsett for skjermkontroller (JSON)</string>
     <string name="title_export_gamepad_layout">Eksporter oppsett for skjermkontroller (JSON)</string>
-    <string name="summary_import_gamepad_layout">Dette vil overskrive det gjeldende oppsettet for skjermkontroller.</string>
-    <string name="summary_export_gamepad_layout">Eksporter oppsett for skjermkontroller som JSON</string>
+    <string name="summary_import_gamepad_layout">Legg til et oppsett fra en JSON-fil, eller overskriv et eksisterende.</string>
+    <string name="summary_export_gamepad_layout">Eksporter valgt oppsett for skjermkontroller som JSON</string>
     <string name="category_backup_restore">Sikkerhetskopiering og gjenoppretting</string>
     <string name="title_backup_export_all">Eksporter alle innstillinger</string>
     <string name="summary_backup_export_all">Lagre alle innstillinger, profiler, skjermkontroller- og tastaturoppsett, spesialtaster og skjulte apper i én fil. Parrede PC-er inkluderes ikke.</string>
@@ -231,4 +231,26 @@
     <string name="profile_imported">Profil importert.</string>
     <string name="profile_import_wrong_file">Ikke en Artemis-profilfil. Importer en gyldig fil.</string>
     <string name="import_invalid_values">Denne filen inneholder ugyldige verdier. Importer en gyldig fil.</string>
+    <string name="title_delete_all_osc_layouts">Slett alle egendefinerte oppsett for skjermkontroller</string>
+    <string name="summary_delete_all_osc_layouts">Sletter alle dine egendefinerte oppsett. Det innebygde standardoppsettet beholdes.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Slette alle oppsett?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Dette sletter alle dine egendefinerte oppsett for skjermkontroller. Det innebygde standardoppsettet beholdes.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Slett alle</string>
+    <string name="toast_delete_all_osc_layouts">Alle egendefinerte oppsett for skjermkontroller ble slettet</string>
+    <string name="osc_layout_default">Standard</string>
+    <string name="title_osc_layout">Oppsett for skjermkontroller</string>
+    <string name="title_manage_gamepad_layouts">Administrer oppsett for skjermkontroller</string>
+    <string name="summary_manage_gamepad_layouts">Legg til, gi nytt navn til eller slett navngitte oppsett</string>
+    <string name="osc_layout_add">Legg til nytt oppsett</string>
+    <string name="osc_layout_name">Navn på oppsett</string>
+    <string name="osc_layout_rename">Gi nytt navn</string>
+    <string name="osc_layout_delete">Slett</string>
+    <string name="osc_layout_delete_confirm">Slette oppsettet \"%s\"?</string>
+    <string name="osc_layout_default_fixed">Standardoppsettet kan ikke gis nytt navn eller slettes.</string>
+    <string name="osc_layout_import_title">Importer oppsett for skjermkontroller</string>
+    <string name="osc_layout_import_new">Legg til som nytt oppsett</string>
+    <string name="osc_layout_import_overwrite">Overskriv et oppsett</string>
+    <string name="osc_layout_choose_overwrite">Hvilket oppsett skal overskrives?</string>
+    <string name="game_menu_switch_gamepad_layout">Bytt oppsett for skjermkontroller</string>
+    <string name="osc_layout_switched">Oppsett for skjermkontroller: %s</string>
 </resources>

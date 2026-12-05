@@ -21,6 +21,7 @@ import com.limelight.binding.input.driver.UsbDriverService;
 import com.limelight.binding.input.evdev.EvdevListener;
 import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
+import com.limelight.binding.input.virtual_controller.GamepadLayouts;
 import com.limelight.binding.input.virtual_controller.VirtualController;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardController;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardLayoutController;
@@ -343,6 +344,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         super.onCreate(savedInstanceState);
 
         instance = this;
+        // Each stream starts with the profile's gamepad layout, not the last in-stream pick
+        GamepadLayouts.setSessionLayout(null);
         timerHandler = new Handler(Looper.getMainLooper());
 
         UiHelper.setLocale(this);
@@ -1132,6 +1135,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     //显示隐藏虚拟手柄控制器
+    public void switchGamepadLayout(String file) {
+        GamepadLayouts.setSessionLayout(file);
+        if (virtualController != null) {
+            virtualController.refreshLayout();
+        }
+    }
+
     public void toggleVirtualController(){
         if (virtualController==null) {
             initVirtualController();

@@ -731,13 +731,29 @@
             seekbar:min="0"
             seekbar:step="1" />
         <com.limelight.preferences.ConfirmDeleteOscPreference
-            android:dialogMessage="@string/dialog_text_reset_osc"
-            android:dialogTitle="@string/dialog_title_reset_osc"
+            android:dialogIcon="@android:drawable/ic_dialog_alert"
+            android:dialogMessage="@string/dialog_text_delete_all_osc_layouts"
+            android:dialogTitle="@string/dialog_title_delete_all_osc_layouts"
             android:key="option_reset_osc_preference"
-            android:negativeButtonText="@string/no"
-            android:positiveButtonText="@string/yes"
-            android:summary="@string/summary_reset_osc"
-            android:title="@string/title_reset_osc"
+            android:negativeButtonText="@android:string/cancel"
+            android:positiveButtonText="@string/dialog_button_delete_all_osc_layouts"
+            android:summary="@string/summary_delete_all_osc_layouts"
+            android:title="@string/title_delete_all_osc_layouts"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="OSC"
+            android:entries="@array/osc_layout_placeholder"
+            android:entryValues="@array/osc_layout_placeholder"
+            android:key="osc_layout"
+            android:summary="%s"
+            android:title="@string/title_osc_layout"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="manage_gamepad_layouts"
+            android:summary="@string/summary_manage_gamepad_layouts"
+            android:title="@string/title_manage_gamepad_layouts"
             app:iconSpaceReserved="false" />
 
         <Preference

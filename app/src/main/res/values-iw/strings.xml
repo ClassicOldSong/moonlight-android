@@ -156,8 +156,8 @@
     <string name="profile_export_done">הפרופיל יוצא.</string>
     <string name="title_import_gamepad_layout">ייבוא פריסת בקר על המסך (JSON)</string>
     <string name="title_export_gamepad_layout">ייצוא פריסת בקר על המסך (JSON)</string>
-    <string name="summary_import_gamepad_layout">פעולה זו תדרוס את פריסת הבקר על המסך הנוכחית.</string>
-    <string name="summary_export_gamepad_layout">ייצוא פריסת הבקר על המסך כקובץ JSON</string>
+    <string name="summary_import_gamepad_layout">הוספת פריסה מקובץ JSON או דריסת פריסה קיימת.</string>
+    <string name="summary_export_gamepad_layout">ייצוא פריסת הבקר על המסך שנבחרה כקובץ JSON</string>
     <string name="category_backup_restore">גיבוי ושחזור</string>
     <string name="title_backup_export_all">ייצוא כל ההגדרות</string>
     <string name="summary_backup_export_all">שמירת כל ההגדרות, הפרופילים, פריסות הבקר והמקלדת על המסך, המקשים המיוחדים והאפליקציות המוסתרות לקובץ אחד. מחשבים משויכים אינם כלולים.</string>
@@ -175,4 +175,26 @@
     <string name="profile_imported">הפרופיל יובא.</string>
     <string name="profile_import_wrong_file">זהו אינו קובץ פרופיל של Artemis. נא לייבא קובץ מתאים.</string>
     <string name="import_invalid_values">קובץ זה מכיל ערכים לא תקינים. נא לייבא קובץ מתאים.</string>
+    <string name="title_delete_all_osc_layouts">מחיקת כל הפריסות המותאמות של הבקר על המסך</string>
+    <string name="summary_delete_all_osc_layouts">מוחק את כל הפריסות המותאמות אישית שלך. פריסת ברירת המחדל המובנית נשארת.</string>
+    <string name="dialog_title_delete_all_osc_layouts">למחוק את כל הפריסות?</string>
+    <string name="dialog_text_delete_all_osc_layouts">פעולה זו מוחקת את כל הפריסות המותאמות אישית של הבקר על המסך. פריסת ברירת המחדל המובנית נשארת.</string>
+    <string name="dialog_button_delete_all_osc_layouts">מחק הכול</string>
+    <string name="toast_delete_all_osc_layouts">כל הפריסות המותאמות של הבקר על המסך נמחקו</string>
+    <string name="osc_layout_default">ברירת מחדל</string>
+    <string name="title_osc_layout">פריסת בקר על המסך</string>
+    <string name="title_manage_gamepad_layouts">ניהול פריסות בקר על המסך</string>
+    <string name="summary_manage_gamepad_layouts">הוספה, שינוי שם או מחיקה של פריסות בעלות שם</string>
+    <string name="osc_layout_add">הוסף פריסה חדשה</string>
+    <string name="osc_layout_name">שם הפריסה</string>
+    <string name="osc_layout_rename">שנה שם</string>
+    <string name="osc_layout_delete">מחק</string>
+    <string name="osc_layout_delete_confirm">למחוק את הפריסה \"%s\"?</string>
+    <string name="osc_layout_default_fixed">לא ניתן לשנות שם או למחוק את פריסת ברירת המחדל.</string>
+    <string name="osc_layout_import_title">ייבוא פריסת בקר על המסך</string>
+    <string name="osc_layout_import_new">הוסף כפריסה חדשה</string>
+    <string name="osc_layout_import_overwrite">דרוס פריסה קיימת</string>
+    <string name="osc_layout_choose_overwrite">איזו פריסה לדרוס?</string>
+    <string name="game_menu_switch_gamepad_layout">החלף פריסת בקר על המסך</string>
+    <string name="osc_layout_switched">פריסת בקר על המסך: %s</string>
 </resources>

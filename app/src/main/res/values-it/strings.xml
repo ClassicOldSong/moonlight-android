@@ -293,8 +293,8 @@
     <string name="profile_export_done">Profilo esportato.</string>
     <string name="title_import_gamepad_layout">Importa layout del controller a schermo (JSON)</string>
     <string name="title_export_gamepad_layout">Esporta layout del controller a schermo (JSON)</string>
-    <string name="summary_import_gamepad_layout">Questo sovrascriverà il layout del controller a schermo attuale.</string>
-    <string name="summary_export_gamepad_layout">Esporta il layout del controller a schermo in JSON</string>
+    <string name="summary_import_gamepad_layout">Aggiungi un layout da un file JSON o sovrascrivine uno.</string>
+    <string name="summary_export_gamepad_layout">Esporta il layout del controller a schermo selezionato in JSON</string>
     <string name="category_backup_restore">Backup e ripristino</string>
     <string name="title_backup_export_all">Esporta tutte le impostazioni</string>
     <string name="summary_backup_export_all">Salva tutte le impostazioni, i profili, i layout del controller e della tastiera a schermo, i tasti speciali e le app nascoste in un unico file. I PC accoppiati non sono inclusi.</string>
@@ -312,4 +312,26 @@
     <string name="profile_imported">Profilo importato.</string>
     <string name="profile_import_wrong_file">Non è un file profilo di Artemis. Importa un file valido.</string>
     <string name="import_invalid_values">Questo file contiene valori non validi. Importa un file valido.</string>
+    <string name="title_delete_all_osc_layouts">Elimina tutti i layout personalizzati dei controlli a schermo</string>
+    <string name="summary_delete_all_osc_layouts">Elimina tutti i tuoi layout personalizzati. Il layout Predefinito integrato rimane.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Eliminare tutti i layout?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Questa azione elimina tutti i tuoi layout personalizzati dei controlli a schermo. Il layout Predefinito integrato rimane.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Elimina tutto</string>
+    <string name="toast_delete_all_osc_layouts">Tutti i layout personalizzati dei controlli a schermo eliminati</string>
+    <string name="osc_layout_default">Predefinito</string>
+    <string name="title_osc_layout">Layout del controller a schermo</string>
+    <string name="title_manage_gamepad_layouts">Gestisci layout del controller a schermo</string>
+    <string name="summary_manage_gamepad_layouts">Aggiungi, rinomina o elimina i layout con nome</string>
+    <string name="osc_layout_add">Aggiungi nuovo layout</string>
+    <string name="osc_layout_name">Nome layout</string>
+    <string name="osc_layout_rename">Rinomina</string>
+    <string name="osc_layout_delete">Elimina</string>
+    <string name="osc_layout_delete_confirm">Eliminare il layout \"%s\"?</string>
+    <string name="osc_layout_default_fixed">Il layout Predefinito non può essere rinominato né eliminato.</string>
+    <string name="osc_layout_import_title">Importa layout del controller a schermo</string>
+    <string name="osc_layout_import_new">Aggiungi come nuovo layout</string>
+    <string name="osc_layout_import_overwrite">Sovrascrivi un layout</string>
+    <string name="osc_layout_choose_overwrite">Quale layout sovrascrivere?</string>
+    <string name="game_menu_switch_gamepad_layout">Cambia layout del controller a schermo</string>
+    <string name="osc_layout_switched">Layout del controller a schermo: %s</string>
 </resources>

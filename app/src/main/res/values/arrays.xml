@@ -200,4 +200,7 @@
         <item>right</item>
     </string-array>
 
+    <string-array name="osc_layout_placeholder" translatable="false">
+        <item>OSC</item>
+    </string-array>
 </resources>

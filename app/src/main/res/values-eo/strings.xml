@@ -39,8 +39,8 @@
     <string name="profile_export_done">Profilo eksportita.</string>
     <string name="title_import_gamepad_layout">Importi aranĝon de ekrana regilo (JSON)</string>
     <string name="title_export_gamepad_layout">Eksporti aranĝon de ekrana regilo (JSON)</string>
-    <string name="summary_import_gamepad_layout">Tio anstataŭigos la nunan aranĝon de ekrana regilo.</string>
-    <string name="summary_export_gamepad_layout">Eksporti la aranĝon de ekrana regilo kiel JSON</string>
+    <string name="summary_import_gamepad_layout">Aldoni aranĝon el JSON-dosiero aŭ anstataŭigi ekzistantan.</string>
+    <string name="summary_export_gamepad_layout">Eksporti la elektitan aranĝon de ekrana regilo kiel JSON</string>
     <string name="category_backup_restore">Sekurkopio kaj restarigo</string>
     <string name="title_backup_export_all">Eksporti ĉiujn agordojn</string>
     <string name="summary_backup_export_all">Konservi ĉiun agordon, profilon, ekranan aranĝon de regilo kaj klavaro, specialan klavon kaj kaŝitan programon en unu dosiero. Parigitaj komputiloj ne estas inkluzivitaj.</string>
@@ -58,4 +58,26 @@
     <string name="profile_imported">Profilo importita.</string>
     <string name="profile_import_wrong_file">Ne estas profildosiero de Artemis. Bonvolu importi ĝustan dosieron.</string>
     <string name="import_invalid_values">Ĉi tiu dosiero enhavas nevalidajn valorojn. Bonvolu importi ĝustan dosieron.</string>
+    <string name="title_delete_all_osc_layouts">Forigi ĉiujn proprajn aranĝojn de ekrana regilo</string>
+    <string name="summary_delete_all_osc_layouts">Forigas ĉiujn viajn proprajn aranĝojn. La enkonstruita Defaŭlta aranĝo restas.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Ĉu forigi ĉiujn aranĝojn?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Tio forigas ĉiujn viajn proprajn aranĝojn de ekrana regilo. La enkonstruita Defaŭlta aranĝo restas.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Forigi ĉiujn</string>
+    <string name="toast_delete_all_osc_layouts">Ĉiuj propraj aranĝoj de ekrana regilo forigitaj</string>
+    <string name="osc_layout_default">Defaŭlta</string>
+    <string name="title_osc_layout">Aranĝo de ekrana regilo</string>
+    <string name="title_manage_gamepad_layouts">Administri aranĝojn de ekrana regilo</string>
+    <string name="summary_manage_gamepad_layouts">Aldoni, alinomi aŭ forigi nomitajn aranĝojn</string>
+    <string name="osc_layout_add">Aldoni novan aranĝon</string>
+    <string name="osc_layout_name">Nomo de aranĝo</string>
+    <string name="osc_layout_rename">Alinomi</string>
+    <string name="osc_layout_delete">Forigi</string>
+    <string name="osc_layout_delete_confirm">Ĉu forigi aranĝon \"%s\"?</string>
+    <string name="osc_layout_default_fixed">La Defaŭlta aranĝo ne povas esti alinomita aŭ forigita.</string>
+    <string name="osc_layout_import_title">Importi aranĝon de ekrana regilo</string>
+    <string name="osc_layout_import_new">Aldoni kiel novan aranĝon</string>
+    <string name="osc_layout_import_overwrite">Anstataŭigi aranĝon</string>
+    <string name="osc_layout_choose_overwrite">Kiun aranĝon anstataŭigi?</string>
+    <string name="game_menu_switch_gamepad_layout">Ŝanĝi aranĝon de ekrana regilo</string>
+    <string name="osc_layout_switched">Aranĝo de ekrana regilo: %s</string>
 </resources>

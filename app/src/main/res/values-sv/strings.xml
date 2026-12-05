@@ -276,8 +276,8 @@
     <string name="profile_export_done">Profil exporterad.</string>
     <string name="title_import_gamepad_layout">Importera layout för skärmkontroller (JSON)</string>
     <string name="title_export_gamepad_layout">Exportera layout för skärmkontroller (JSON)</string>
-    <string name="summary_import_gamepad_layout">Detta skriver över den aktuella layouten för skärmkontroller.</string>
-    <string name="summary_export_gamepad_layout">Exportera layout för skärmkontroller som JSON</string>
+    <string name="summary_import_gamepad_layout">Lägg till en layout från en JSON-fil eller skriv över en befintlig.</string>
+    <string name="summary_export_gamepad_layout">Exportera vald layout för skärmkontroller som JSON</string>
     <string name="category_backup_restore">Säkerhetskopiering och återställning</string>
     <string name="title_backup_export_all">Exportera alla inställningar</string>
     <string name="summary_backup_export_all">Spara alla inställningar, profiler, layouter för skärmkontroller och tangentbord, specialtangenter och dolda appar i en fil. Parkopplade datorer ingår inte.</string>
@@ -295,4 +295,26 @@
     <string name="profile_imported">Profil importerad.</string>
     <string name="profile_import_wrong_file">Inte en profilfil från Artemis. Importera en giltig fil.</string>
     <string name="import_invalid_values">Filen innehåller ogiltiga värden. Importera en giltig fil.</string>
+    <string name="title_delete_all_osc_layouts">Ta bort alla anpassade layouter för skärmkontroller</string>
+    <string name="summary_delete_all_osc_layouts">Tar bort alla dina anpassade layouter. Den inbyggda standardlayouten behålls.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Ta bort alla layouter?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Detta tar bort alla dina anpassade layouter för skärmkontroller. Den inbyggda standardlayouten behålls.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Ta bort alla</string>
+    <string name="toast_delete_all_osc_layouts">Alla anpassade layouter för skärmkontroller borttagna</string>
+    <string name="osc_layout_default">Standard</string>
+    <string name="title_osc_layout">Layout för skärmkontroller</string>
+    <string name="title_manage_gamepad_layouts">Hantera layouter för skärmkontroller</string>
+    <string name="summary_manage_gamepad_layouts">Lägg till, byt namn på eller ta bort layouter</string>
+    <string name="osc_layout_add">Lägg till ny layout</string>
+    <string name="osc_layout_name">Layoutnamn</string>
+    <string name="osc_layout_rename">Byt namn</string>
+    <string name="osc_layout_delete">Ta bort</string>
+    <string name="osc_layout_delete_confirm">Ta bort layouten \"%s\"?</string>
+    <string name="osc_layout_default_fixed">Standardlayouten kan inte byta namn eller tas bort.</string>
+    <string name="osc_layout_import_title">Importera layout för skärmkontroller</string>
+    <string name="osc_layout_import_new">Lägg till som ny layout</string>
+    <string name="osc_layout_import_overwrite">Skriv över en layout</string>
+    <string name="osc_layout_choose_overwrite">Vilken layout ska skrivas över?</string>
+    <string name="game_menu_switch_gamepad_layout">Byt layout för skärmkontroller</string>
+    <string name="osc_layout_switched">Layout för skärmkontroller: %s</string>
 </resources>

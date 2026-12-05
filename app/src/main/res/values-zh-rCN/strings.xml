@@ -718,8 +718,8 @@
     <string name="profile_export_done">配置已导出。</string>
     <string name="title_import_gamepad_layout">导入虚拟手柄布局（JSON）</string>
     <string name="title_export_gamepad_layout">导出虚拟手柄布局（JSON）</string>
-    <string name="summary_import_gamepad_layout">这将覆盖当前的虚拟手柄布局。</string>
-    <string name="summary_export_gamepad_layout">将虚拟手柄布局导出为 JSON</string>
+    <string name="summary_import_gamepad_layout">从 JSON 文件添加布局，或覆盖现有布局。</string>
+    <string name="summary_export_gamepad_layout">将选定的虚拟手柄布局导出为 JSON</string>
     <string name="category_backup_restore">备份与恢复</string>
     <string name="title_backup_export_all">导出全部设置</string>
     <string name="summary_backup_export_all">将所有设置、配置文件、虚拟手柄和键盘布局、特殊按键及隐藏应用保存到单个文件中。不包含已配对的电脑。</string>
@@ -737,4 +737,26 @@
     <string name="profile_imported">配置已导入。</string>
     <string name="profile_import_wrong_file">不是有效的 Artemis 配置文件，请导入正确的文件。</string>
     <string name="import_invalid_values">此文件包含无效值，请导入正确的文件。</string>
+    <string name="title_delete_all_osc_layouts">删除所有自定义虚拟手柄布局</string>
+    <string name="summary_delete_all_osc_layouts">删除您的所有自定义布局。内置的“默认”布局将保留。</string>
+    <string name="dialog_title_delete_all_osc_layouts">删除所有布局？</string>
+    <string name="dialog_text_delete_all_osc_layouts">这将删除您的所有自定义虚拟手柄布局。内置的“默认”布局将保留。</string>
+    <string name="dialog_button_delete_all_osc_layouts">全部删除</string>
+    <string name="toast_delete_all_osc_layouts">已删除所有自定义虚拟手柄布局</string>
+    <string name="osc_layout_default">默认</string>
+    <string name="title_osc_layout">虚拟手柄布局</string>
+    <string name="title_manage_gamepad_layouts">管理虚拟手柄布局</string>
+    <string name="summary_manage_gamepad_layouts">添加、重命名或删除已命名的布局</string>
+    <string name="osc_layout_add">添加新布局</string>
+    <string name="osc_layout_name">布局名称</string>
+    <string name="osc_layout_rename">重命名</string>
+    <string name="osc_layout_delete">删除</string>
+    <string name="osc_layout_delete_confirm">删除布局“%s”？</string>
+    <string name="osc_layout_default_fixed">“默认”布局无法重命名或删除。</string>
+    <string name="osc_layout_import_title">导入虚拟手柄布局</string>
+    <string name="osc_layout_import_new">添加为新布局</string>
+    <string name="osc_layout_import_overwrite">覆盖现有布局</string>
+    <string name="osc_layout_choose_overwrite">要覆盖哪个布局？</string>
+    <string name="game_menu_switch_gamepad_layout">切换虚拟手柄布局</string>
+    <string name="osc_layout_switched">虚拟手柄布局：%s</string>
 </resources>

@@ -679,8 +679,8 @@
     <string name="profile_export_done">Профиль экспортирован.</string>
     <string name="title_import_gamepad_layout">Импорт раскладки экранного контроллера (JSON)</string>
     <string name="title_export_gamepad_layout">Экспорт раскладки экранного контроллера (JSON)</string>
-    <string name="summary_import_gamepad_layout">Текущая раскладка экранного контроллера будет перезаписана.</string>
-    <string name="summary_export_gamepad_layout">Экспортировать раскладку экранного контроллера в JSON</string>
+    <string name="summary_import_gamepad_layout">Добавить раскладку из файла JSON или перезаписать существующую.</string>
+    <string name="summary_export_gamepad_layout">Экспортировать выбранную раскладку экранного контроллера в JSON</string>
     <string name="category_backup_restore">Резервное копирование и восстановление</string>
     <string name="title_backup_export_all">Экспорт всех настроек</string>
     <string name="summary_backup_export_all">Сохранить все настройки, профили, раскладки экранного контроллера и клавиатуры, спец-клавиши и скрытые приложения в один файл. Сопряжённые ПК не включаются.</string>
@@ -698,4 +698,26 @@
     <string name="profile_imported">Профиль импортирован.</string>
     <string name="profile_import_wrong_file">Это не файл профиля Artemis. Выберите подходящий файл.</string>
     <string name="import_invalid_values">В файле содержатся некорректные значения. Выберите подходящий файл.</string>
+    <string name="title_delete_all_osc_layouts">Удалить все пользовательские раскладки экранного контроллера</string>
+    <string name="summary_delete_all_osc_layouts">Удаляет все ваши пользовательские раскладки. Встроенная раскладка «По умолчанию» останется.</string>
+    <string name="dialog_title_delete_all_osc_layouts">Удалить все раскладки?</string>
+    <string name="dialog_text_delete_all_osc_layouts">Все ваши пользовательские раскладки экранного контроллера будут удалены. Встроенная раскладка «По умолчанию» останется.</string>
+    <string name="dialog_button_delete_all_osc_layouts">Удалить все</string>
+    <string name="toast_delete_all_osc_layouts">Все пользовательские раскладки экранного контроллера удалены</string>
+    <string name="osc_layout_default">По умолчанию</string>
+    <string name="title_osc_layout">Раскладка экранного контроллера</string>
+    <string name="title_manage_gamepad_layouts">Управление раскладками экранного контроллера</string>
+    <string name="summary_manage_gamepad_layouts">Добавление, переименование и удаление раскладок</string>
+    <string name="osc_layout_add">Добавить новую раскладку</string>
+    <string name="osc_layout_name">Название раскладки</string>
+    <string name="osc_layout_rename">Переименовать</string>
+    <string name="osc_layout_delete">Удалить</string>
+    <string name="osc_layout_delete_confirm">Удалить раскладку «%s»?</string>
+    <string name="osc_layout_default_fixed">Раскладку «По умолчанию» нельзя переименовать или удалить.</string>
+    <string name="osc_layout_import_title">Импорт раскладки экранного контроллера</string>
+    <string name="osc_layout_import_new">Добавить как новую раскладку</string>
+    <string name="osc_layout_import_overwrite">Перезаписать раскладку</string>
+    <string name="osc_layout_choose_overwrite">Какую раскладку перезаписать?</string>
+    <string name="game_menu_switch_gamepad_layout">Сменить раскладку экранного контроллера</string>
+    <string name="osc_layout_switched">Раскладка экранного контроллера: %s</string>
 </resources>

@@ -196,6 +196,8 @@ public class VirtualController {
     }
 
     public void refreshLayout() {
+        // Rebuilt buttons start visible, so remember whether the user had hidden the controller
+        boolean hidden = buttonConfigure.getVisibility() != View.VISIBLE;
         removeElements();
 
         DisplayMetrics screen = context.getResources().getDisplayMetrics();
@@ -211,6 +213,10 @@ public class VirtualController {
 
         // Apply user preferences onto the default layout
         VirtualControllerConfigurationLoader.loadFromPreferences(this, context);
+
+        if (hidden) {
+            hide();
+        }
     }
 
     public ControllerMode getControllerMode() {

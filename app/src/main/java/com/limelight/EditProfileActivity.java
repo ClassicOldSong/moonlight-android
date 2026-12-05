@@ -293,7 +293,7 @@ public class EditProfileActivity extends AppCompatActivity {
             if (_pref != null) {
                 _pref.setVisible(false);
             }
-            for (String key : new String[]{"import_gamepad_file", "export_gamepad_file", "category_backup_restore"}) {
+            for (String key : new String[]{"import_gamepad_file", "export_gamepad_file", "manage_gamepad_layouts", "category_backup_restore"}) {
                 _pref = findPreference(key);
                 if (_pref != null) {
                     _pref.setVisible(false);
