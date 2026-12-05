@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.PopupMenu;
 import android.widget.RadioButton;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.limelight.EditProfileActivity;
+import com.limelight.ProfilesActivity;
 import com.limelight.R;
 
 import java.util.List;
@@ -68,21 +70,35 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
             context.startActivity(intent);
         });
 
-        holder.deleteProfile.setOnClickListener(v -> {
-            new AlertDialog.Builder(context)
-                .setTitle(R.string.profile_manager_delete_profile)
-                .setMessage(context.getString(R.string.profile_manager_confirm_profile_deleteion, profile.getName()))
-                .setPositiveButton(R.string.profile_manager_delete, (dialog, which) -> {
-                    profilesManager.delete(profile.getUuid());
-                    profilesManager.save(context);
-                    Toast.makeText(context, context.getString(R.string.profile_manager_profile_deleted, profile.getName()), Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(context.getString(R.string.cancel), null)
-                .show();
+        holder.profileMenu.setOnClickListener(v -> {
+            PopupMenu menu = new PopupMenu(context, v);
+            menu.inflate(R.menu.profile_row_menu);
+            menu.setOnMenuItemClickListener(item -> {
+                if (item.getItemId() == R.id.action_export_profile) {
+                    if (context instanceof ProfilesActivity) ((ProfilesActivity) context).exportProfile(profile);
+                } else if (item.getItemId() == R.id.action_delete_profile) {
+                    confirmDelete(profile);
+                }
+                return true;
+            });
+            menu.show();
         });
 
         // Also make the whole row clickable to edit
         holder.itemView.setOnClickListener(v -> holder.editProfile.performClick());
+    }
+
+    private void confirmDelete(SettingsProfile profile) {
+        new AlertDialog.Builder(context)
+            .setTitle(R.string.profile_manager_delete_profile)
+            .setMessage(context.getString(R.string.profile_manager_confirm_profile_deleteion, profile.getName()))
+            .setPositiveButton(R.string.profile_manager_delete, (dialog, which) -> {
+                profilesManager.delete(profile.getUuid());
+                profilesManager.save(context);
+                Toast.makeText(context, context.getString(R.string.profile_manager_profile_deleted, profile.getName()), Toast.LENGTH_SHORT).show();
+                })
+            .setNegativeButton(context.getString(R.string.cancel), null)
+            .show();
     }
 
     @Override
@@ -95,7 +111,7 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
         TextView profileTimestamp;
         RadioButton profileActive;
         ImageButton editProfile;
-        ImageButton deleteProfile;
+        ImageButton profileMenu;
 
         ProfileViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -103,7 +119,7 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
             profileTimestamp = itemView.findViewById(R.id.profileTimestamp);
             profileActive = itemView.findViewById(R.id.profileActive);
             editProfile = itemView.findViewById(R.id.editProfile);
-            deleteProfile = itemView.findViewById(R.id.deleteProfile);
+            profileMenu = itemView.findViewById(R.id.profileMenu);
         }
     }
 }

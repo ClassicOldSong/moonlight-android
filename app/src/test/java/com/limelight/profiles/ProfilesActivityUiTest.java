@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
 import android.widget.ImageButton;
+import android.widget.PopupMenu;
 import android.widget.RadioButton;
 
 import androidx.recyclerview.widget.RecyclerView;
@@ -25,6 +26,7 @@ import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowPopupMenu;
 
 import java.util.UUID;
 
@@ -102,8 +104,12 @@ public class ProfilesActivityUiTest {
         RecyclerView rv = activity.findViewById(R.id.profilesRecyclerView);
         rv.layout(0, 0, 1000, 1000);
         RecyclerView.ViewHolder vh = rv.findViewHolderForAdapterPosition(0);
-        ImageButton deleteBtn = vh.itemView.findViewById(R.id.deleteProfile);
-        deleteBtn.performClick();
+        ImageButton menuBtn = vh.itemView.findViewById(R.id.profileMenu);
+        menuBtn.performClick();
+        PopupMenu popup = ShadowPopupMenu.getLatestPopupMenu();
+        assertNotNull(popup);
+        Shadows.shadowOf(popup).getOnMenuItemClickListener()
+                .onMenuItemClick(popup.getMenu().findItem(R.id.action_delete_profile));
 
         // Confirm the dialog
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();

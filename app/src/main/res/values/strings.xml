@@ -426,6 +426,7 @@
     <string name="title_export_keyboard_layout">Export keyboard layout</string>
     <string name="summary_import_keyboard_layout">This will overwrite the current layout.</string>
     <string name="summary_export_keyboard_layout">Export the current keyboard layout</string>
+    <string name="profile_export_done">Settings exported.</string>
     <string name="title_manual_enter_bitrate">Custom bitrate</string>
     <string name="summary_manual_enter_bitrate">Enter bitrate manually.\nCan exceed the maximum range of the seekbar.</string>
     <string name="dialog_manual_enter_bitrate">Enter bitrate in Mbps. Round to 0.5.</string>
@@ -743,4 +744,11 @@
 
     <string name="title_checkbox_full_screen">Enable Full Screen</string>
     <string name="summary_checkbox_full_screen">Hide system bars with immersive mode</string>
+    <string name="profile_import">Import profile</string>
+    <string name="profile_manager_title">Profiles</string>
+    <string name="profile_export">Export</string>
+    <string name="profile_options">Profile options</string>
+    <string name="profile_imported">Profile imported.</string>
+    <string name="profile_import_wrong_file">Not an Artemis profile file. Please import a proper file.</string>
+    <string name="import_invalid_values">This file has invalid values. Please import a proper file.</string>
 </resources>
