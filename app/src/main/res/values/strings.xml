@@ -744,6 +744,16 @@
 
     <string name="title_checkbox_full_screen">Enable Full Screen</string>
     <string name="summary_checkbox_full_screen">Hide system bars with immersive mode</string>
+    <string name="category_backup_restore">Backup &amp; restore</string>
+    <string name="title_backup_export_all">Export all settings</string>
+    <string name="summary_backup_export_all">Save every setting, profile, on-screen gamepad and keyboard layout, special key and hidden app to one file. Paired PCs are not included.</string>
+    <string name="title_backup_import_all">Import all settings</string>
+    <string name="summary_backup_import_all">Replace all settings and profiles with a backup file. The app restarts afterwards.</string>
+    <string name="backup_import_confirm_title">Replace all settings?</string>
+    <string name="backup_import_confirm_message">Every setting, profile and layout on this device will be replaced by the backup. Paired PCs stay. This cannot be undone.</string>
+    <string name="backup_import_confirm_button">Replace</string>
+    <string name="backup_export_done">All settings exported.</string>
+    <string name="backup_import_wrong_file">Not an Artemis backup file. Please import a proper file.</string>
     <string name="profile_import">Import profile</string>
     <string name="profile_manager_title">Profiles</string>
     <string name="profile_export">Export</string>

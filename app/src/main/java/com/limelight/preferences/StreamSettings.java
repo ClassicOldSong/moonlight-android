@@ -846,6 +846,29 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("backup_export_all");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("application/json");
+                    intent.putExtra(Intent.EXTRA_TITLE, "artemis-backup-" + new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date()) + ".json");
+                    startActivityForResult(intent, WRITE_REQUEST_BACKUP_CODE);
+                    return false;
+                });
+            }
+
+            _pref = findPreference("backup_import_all");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*"); // some file managers don't tag .json as application/json
+                    startActivityForResult(intent, READ_REQUEST_BACKUP_CODE);
+                    return false;
+                });
+            }
+
             _pref = findPreference("pref_debug_info");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
@@ -994,10 +1017,48 @@ public class StreamSettings extends AppCompatActivity {
 
         int READ_REQUEST_CODE = 1001;
         int READ_REQUEST_SPECIAL_CODE = 1002;
+        int WRITE_REQUEST_BACKUP_CODE = 1003;
+        int READ_REQUEST_BACKUP_CODE = 1004;
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
+            if (requestCode == WRITE_REQUEST_BACKUP_CODE && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                try (java.io.OutputStream out = requireActivity().getContentResolver().openOutputStream(data.getData(), "wt")) {
+                    out.write(com.limelight.backup.SettingsBackup.export(requireActivity()).getBytes(StandardCharsets.UTF_8));
+                    Toast.makeText(getActivity(), getString(R.string.backup_export_done), Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    Toast.makeText(getActivity(), getString(R.string.pref_error_occurred), Toast.LENGTH_SHORT).show();
+                }
+                return;
+            }
+            if (requestCode == READ_REQUEST_BACKUP_CODE && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                final Uri uri = data.getData();
+                new androidx.appcompat.app.AlertDialog.Builder(requireActivity())
+                        .setTitle(R.string.backup_import_confirm_title)
+                        .setMessage(R.string.backup_import_confirm_message)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.backup_import_confirm_button, (d, w) -> {
+                            try {
+                                com.limelight.backup.SettingsBackup.restore(requireActivity(), FileUriUtils.openUriForRead(requireActivity(), uri));
+                            } catch (com.limelight.profiles.ProfileJson.WrongFileException e) {
+                                Toast.makeText(getActivity(), getString(R.string.backup_import_wrong_file), Toast.LENGTH_LONG).show();
+                                return;
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                                Toast.makeText(getActivity(), getString(R.string.import_invalid_values), Toast.LENGTH_LONG).show();
+                                return;
+                            }
+                            Toast.makeText(getActivity(), getString(R.string.pref_import_success), Toast.LENGTH_SHORT).show();
+                            // Restart from the PC list so every screen re-reads the restored settings.
+                            Intent restart = new Intent(requireActivity(), PcView.class);
+                            restart.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(restart);
+                        })
+                        .show();
+                return;
+            }
             if (requestCode == READ_REQUEST_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
                 try {
                     Uri uri = data.getData();
