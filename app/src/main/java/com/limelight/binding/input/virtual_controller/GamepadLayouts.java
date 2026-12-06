@@ -3,6 +3,8 @@ package com.limelight.binding.input.virtual_controller;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.preference.PreferenceManager;
+
 import com.limelight.R;
 import com.limelight.profiles.ProfilesManager;
 
@@ -40,6 +42,19 @@ public final class GamepadLayouts {
             }
         }
         Collections.sort(named, (a, b) -> a.getValue().compareToIgnoreCase(b.getValue()));
+        // Default is the read-only built-in layout. Edits saved into it by older builds or old backups
+        // move to a new layout, which takes Default's place as the global pick, so nothing is lost.
+        SharedPreferences def = c.getSharedPreferences(DEFAULT, Context.MODE_PRIVATE);
+        if (!def.getAll().isEmpty()) {
+            String name = c.getString(R.string.osc_layout_migrated);
+            String file = add(c, name, def.getAll());
+            def.edit().clear().commit();
+            named.add(new java.util.AbstractMap.SimpleEntry<>(file, name));
+            SharedPreferences global = PreferenceManager.getDefaultSharedPreferences(c);
+            if (DEFAULT.equals(global.getString(ACTIVE_KEY, DEFAULT))) {
+                global.edit().putString(ACTIVE_KEY, file).commit();
+            }
+        }
         Map<String, String> out = new LinkedHashMap<>();
         out.put(DEFAULT, c.getString(R.string.osc_layout_default));
         for (Map.Entry<String, String> e : named) out.put(e.getKey(), e.getValue());
@@ -57,6 +72,10 @@ public final class GamepadLayouts {
         if (sessionLayout != null && layouts.containsKey(sessionLayout)) return sessionLayout;
         String chosen = ProfilesManager.getInstance().getOverlayingSharedPreferences(c).getString(ACTIVE_KEY, DEFAULT);
         return layouts.containsKey(chosen) ? chosen : DEFAULT;
+    }
+
+    public static String sessionLayout() {
+        return sessionLayout;
     }
 
     public static void setSessionLayout(String file) {

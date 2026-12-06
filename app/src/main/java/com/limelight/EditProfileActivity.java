@@ -307,6 +307,11 @@ public class EditProfileActivity extends AppCompatActivity implements SearchPref
                     _pref.setVisible(false);
                 }
             }
+            // Main settings hide this; a profile edits the layout it picked here
+            _pref = findPreference("edit_gamepad_layout");
+            if (_pref != null) {
+                _pref.setVisible(true);
+            }
             _pref = findPreference("option_help_custom_keys");
             if (_pref != null) {
                 _pref.setVisible(false);

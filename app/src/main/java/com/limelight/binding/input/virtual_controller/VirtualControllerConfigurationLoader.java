@@ -17,6 +17,13 @@ import com.limelight.preferences.PreferenceConfiguration;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 public class VirtualControllerConfigurationLoader {
     public static final String OSC_PREFERENCE = "OSC";
     public static final String SCREEN_KEY = "SCREEN";
@@ -468,22 +475,35 @@ public class VirtualControllerConfigurationLoader {
         }
     }
 
-    public static void saveProfile(final VirtualController controller,
-                                   final Context context) {
-        SharedPreferences.Editor prefEditor = context.getSharedPreferences(GamepadLayouts.active(context), Activity.MODE_PRIVATE).edit();
+    public static Map<String, String> buildProfileMap(final VirtualController controller,
+                                                      final Context context) {
+        Map<String, String> map = new LinkedHashMap<>();
 
-        for (VirtualControllerElement element : controller.getElements()) {
-            String prefKey = ""+element.elementId;
+        List<VirtualControllerElement> elements = controller.getElements();
+        for (int z = 0; z < elements.size(); z++) {
+            VirtualControllerElement element = elements.get(z);
+            String prefKey = "" + element.elementId;
             try {
-                prefEditor.putString(prefKey, element.getConfiguration().toString());
+                // Z = stacking order, bottom first
+                map.put(prefKey, element.getConfiguration().put("Z", z).toString());
             } catch (JSONException e) {
                 e.printStackTrace();
             }
         }
 
-        // Screen size the layout was made on, so another screen can scale it
         DisplayMetrics screen = realScreen(context);
-        prefEditor.putString(SCREEN_KEY, screen.widthPixels + "," + screen.heightPixels);
+        map.put(SCREEN_KEY, screen.widthPixels + "," + screen.heightPixels);
+
+        return map;
+    }
+
+    public static void saveProfile(final VirtualController controller,
+                                   final Context context) {
+        SharedPreferences.Editor prefEditor = context.getSharedPreferences(GamepadLayouts.active(context), Activity.MODE_PRIVATE).edit();
+
+        for (Map.Entry<String, String> entry : buildProfileMap(controller, context).entrySet()) {
+            prefEditor.putString(entry.getKey(), entry.getValue());
+        }
 
         prefEditor.apply();
     }
@@ -514,6 +534,7 @@ public class VirtualControllerConfigurationLoader {
             shouldScale = false;
         }
 
+        Map<VirtualControllerElement, Integer> stack = new HashMap<>();
         for (VirtualControllerElement element : controller.getElements()) {
             String prefKey = ""+element.elementId;
 
@@ -521,6 +542,9 @@ public class VirtualControllerConfigurationLoader {
             if (jsonConfig != null) {
                 try {
                     JSONObject config = new JSONObject(jsonConfig);
+                    if (config.has("Z")) {
+                        stack.put(element, config.getInt("Z"));
+                    }
                     if (shouldScale) {
                         int[] scaled = scaleElement(
                                 config.getInt("LEFT"),
@@ -544,6 +568,41 @@ public class VirtualControllerConfigurationLoader {
                     pref.edit().remove(prefKey).apply();
                 }
             }
+        }
+
+        applyStack(controller, stack);
+    }
+
+    /** Restores a layout copy from buildProfileMap on the current screen, as used by undo/redo. */
+    static void applyLayout(final VirtualController controller, final Map<String, String> layout) {
+        Map<VirtualControllerElement, Integer> stack = new HashMap<>();
+        for (VirtualControllerElement element : controller.getElements()) {
+            String jsonConfig = layout.get("" + element.elementId);
+            if (jsonConfig == null) {
+                continue;
+            }
+            try {
+                JSONObject config = new JSONObject(jsonConfig);
+                element.loadConfiguration(config);
+                if (config.has("Z")) {
+                    stack.put(element, config.getInt("Z"));
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+        applyStack(controller, stack);
+    }
+
+    private static void applyStack(final VirtualController controller,
+                                   final Map<VirtualControllerElement, Integer> stack) {
+        // Layouts saved without Z keep the default stacking order
+        if (!stack.isEmpty()) {
+            List<VirtualControllerElement> order = new ArrayList<>(controller.getElements());
+            Collections.sort(order, (a, b) -> Integer.compare(
+                    stack.containsKey(a) ? stack.get(a) : -1,
+                    stack.containsKey(b) ? stack.get(b) : -1));
+            controller.applyOrder(order);
         }
     }
 }

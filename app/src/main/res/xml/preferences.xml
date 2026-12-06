@@ -752,6 +752,13 @@
             app:iconSpaceReserved="false" />
 
         <Preference
+            android:key="edit_gamepad_layout"
+            android:summary="@string/summary_edit_gamepad_layout"
+            android:title="@string/title_edit_gamepad_layout"
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false" />
+
+        <Preference
             android:key="manage_gamepad_layouts"
             android:summary="@string/summary_manage_gamepad_layouts"
             android:title="@string/title_manage_gamepad_layouts"

@@ -40,7 +40,6 @@ public class SettingsBackupTest {
         main.edit().putString("list_resolution", "1920x1200").putInt("seekbar_bitrate_kbps", 40000)
                 .putLong("big", 5_000_000_000L).putFloat("f", 0.75f).putBoolean("b", true)
                 .putStringSet("s", new HashSet<>(Arrays.asList("a", "b"))).commit();
-        c.getSharedPreferences("OSC", Context.MODE_PRIVATE).edit().putString("1", "{\"LEFT\":1,\"TOP\":2,\"WIDTH\":3,\"HEIGHT\":4,\"ENABLED\":true}").commit();
         c.getSharedPreferences("OSC_Keyboard_3", Context.MODE_PRIVATE).edit().putString("k", "v").commit();
         c.getSharedPreferences("GlPreferences", Context.MODE_PRIVATE).edit().putString("gl", "cache").commit();
 
@@ -59,14 +58,12 @@ public class SettingsBackupTest {
 
         // Change everything, then restore.
         main.edit().clear().putString("junk", "x").commit();
-        c.getSharedPreferences("OSC", Context.MODE_PRIVATE).edit().clear().commit();
         pm.delete(p.getUuid());
         pm.save(c);
 
         SettingsBackup.restore(c, backup);
 
         assertEquals(mainBefore, main.getAll()); // equals() also checks Integer vs Long vs Float vs Set
-        assertEquals("{\"LEFT\":1,\"TOP\":2,\"WIDTH\":3,\"HEIGHT\":4,\"ENABLED\":true}", c.getSharedPreferences("OSC", Context.MODE_PRIVATE).getString("1", null));
         assertEquals("v", c.getSharedPreferences("OSC_Keyboard_3", Context.MODE_PRIVATE).getString("k", null));
         assertEquals("cache", c.getSharedPreferences("GlPreferences", Context.MODE_PRIVATE).getString("gl", null));
         assertEquals(1, pm.getProfiles().size());

@@ -26,6 +26,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.util.Consumer;
 import android.provider.OpenableColumns;
 import com.limelight.binding.input.virtual_controller.GamepadLayouts;
+import com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
@@ -868,6 +869,14 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
 
             refreshGamepadLayoutList();
 
+            _pref = findPreference("edit_gamepad_layout");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    editGamepadLayout(selectedGamepadLayout());
+                    return true;
+                });
+            }
+
             _pref = findPreference("manage_gamepad_layouts");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
@@ -1075,10 +1084,23 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
         int READ_REQUEST_GAMEPAD_CODE = 1003;
         int WRITE_REQUEST_BACKUP_CODE = 1004;
         int READ_REQUEST_BACKUP_CODE = 1005;
+        int EDIT_LAYOUT_CODE = 1006;
+
+        private void editGamepadLayout(String file) {
+            Intent intent = new Intent(requireActivity(), GamepadLayoutEditorActivity.class);
+            intent.putExtra(GamepadLayoutEditorActivity.EXTRA_LAYOUT, file);
+            startActivityForResult(intent, EDIT_LAYOUT_CODE);
+        }
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
+            if (requestCode == EDIT_LAYOUT_CODE) {
+                if (resultCode == Activity.RESULT_OK && data != null) {
+                    selectGamepadLayout(data.getStringExtra(GamepadLayoutEditorActivity.EXTRA_LAYOUT));
+                }
+                return;
+            }
             if (requestCode == WRITE_REQUEST_BACKUP_CODE && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
                 try (java.io.OutputStream out = requireActivity().getContentResolver().openOutputStream(data.getData(), "wt")) {
                     out.write(com.limelight.backup.SettingsBackup.export(requireActivity()).getBytes(StandardCharsets.UTF_8));
@@ -1127,7 +1149,7 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                     Iterator<String> it = object.keys();
                     while (it.hasNext()) {
                         String key = it.next();
-                        if (com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.SCREEN_KEY.equals(key)) {
+                        if (VirtualControllerConfigurationLoader.SCREEN_KEY.equals(key)) {
                             if (!(object.get(key) instanceof String)) {
                                 throw new IllegalArgumentException("Invalid SCREEN value");
                             }
@@ -1209,6 +1231,16 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
             } else super.onDisplayPreferenceDialog(preference);
         }
 
+        @Override
+        public void onResume() {
+            super.onResume();
+            refreshGamepadLayoutList();
+            ListPreference list = findPreference(GamepadLayouts.ACTIVE_KEY);
+            if (list != null) {
+                list.setValue(selectedGamepadLayout());
+            }
+        }
+
         // Writes the named SharedPreferences file as JSON to the cache and opens the share sheet.
         private String selectedGamepadLayout() {
             String file = getPrefs().getString(GamepadLayouts.ACTIVE_KEY, GamepadLayouts.DEFAULT);
@@ -1243,6 +1275,9 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
         private void askLayoutName(String initial, Consumer<String> done) {
             EditText input = new EditText(requireActivity());
             input.setSingleLine(true);
+            // Landscape full-screen keyboard would cover the dialog's OK button
+            input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+                    | android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
             input.setHint(R.string.osc_layout_name);
             if (initial != null) input.setText(initial);
             new AlertDialog.Builder(requireActivity())
@@ -1274,14 +1309,16 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                         }
                         String file = files.get(which);
                         String name = names.get(which);
-                        if (!GamepadLayouts.isLayoutFile(file)) {
-                            Toast.makeText(c, R.string.osc_layout_default_fixed, Toast.LENGTH_SHORT).show();
-                            return;
-                        }
+                        // Default can be edited but not renamed or deleted
+                        CharSequence[] actions = GamepadLayouts.isLayoutFile(file)
+                                ? new CharSequence[]{getString(R.string.osc_layout_edit), getString(R.string.osc_layout_rename), getString(R.string.osc_layout_delete)}
+                                : new CharSequence[]{getString(R.string.osc_layout_edit)};
                         new AlertDialog.Builder(c)
                                 .setTitle(name)
-                                .setItems(new CharSequence[]{getString(R.string.osc_layout_rename), getString(R.string.osc_layout_delete)}, (d2, action) -> {
+                                .setItems(actions, (d2, action) -> {
                                     if (action == 0) {
+                                        editGamepadLayout(file);
+                                    } else if (action == 1) {
                                         askLayoutName(name, newName -> {
                                             GamepadLayouts.rename(c, file, newName);
                                             refreshGamepadLayoutList();
@@ -1305,17 +1342,19 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
 
         private void importGamepadLayout(Map<String, String> content, String suggestedName) {
             Context c = requireActivity();
+            Map<String, String> layouts = GamepadLayouts.list(c);
+            // Default is the read-only built-in layout
+            layouts.remove(GamepadLayouts.DEFAULT);
             new AlertDialog.Builder(c)
                     .setTitle(R.string.osc_layout_import_title)
                     .setItems(new CharSequence[]{getString(R.string.osc_layout_import_new), getString(R.string.osc_layout_import_overwrite)}, (d, which) -> {
-                        if (which == 0) {
+                        if (which == 0 || layouts.isEmpty()) {
                             askLayoutName(suggestedName, name -> {
                                 selectGamepadLayout(GamepadLayouts.add(c, name, content));
                                 Toast.makeText(c, R.string.pref_import_success, Toast.LENGTH_SHORT).show();
                             });
                             return;
                         }
-                        Map<String, String> layouts = GamepadLayouts.list(c);
                         List<String> files = new ArrayList<>(layouts.keySet());
                         new AlertDialog.Builder(c)
                                 .setTitle(R.string.osc_layout_choose_overwrite)

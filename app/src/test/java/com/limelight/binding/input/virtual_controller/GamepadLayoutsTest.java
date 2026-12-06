@@ -110,6 +110,17 @@ public class GamepadLayoutsTest {
     }
 
     @Test
+    public void editedDefaultMovesToNewLayout() {
+        c.getSharedPreferences(GamepadLayouts.DEFAULT, Context.MODE_PRIVATE).edit().putString("1", "{}").commit();
+        Map<String, String> layouts = GamepadLayouts.list(c);
+        assertTrue(GamepadLayouts.content(c, GamepadLayouts.DEFAULT).isEmpty());
+        assertEquals(2, layouts.size());
+        String moved = GamepadLayouts.active(c);
+        assertEquals(c.getString(com.limelight.R.string.osc_layout_migrated), layouts.get(moved));
+        assertEquals("{}", GamepadLayouts.content(c, moved).get("1"));
+    }
+
+    @Test
     public void deleteDefaultIsIgnored() {
         GamepadLayouts.delete(c, GamepadLayouts.DEFAULT);
         assertEquals(1, GamepadLayouts.list(c).size());
