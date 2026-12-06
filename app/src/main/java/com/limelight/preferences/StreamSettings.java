@@ -47,6 +47,9 @@ import android.view.WindowInsets;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import com.bytehamster.lib.preferencesearch.SearchPreference;
+import com.bytehamster.lib.preferencesearch.SearchPreferenceResult;
+import com.bytehamster.lib.preferencesearch.SearchPreferenceResultListener;
 import com.google.gson.Gson;
 import com.limelight.DebugInfoActivity;
 import com.limelight.BuildConfig;
@@ -72,7 +75,7 @@ import java.util.List;
 import java.util.Iterator;
 import java.util.Map;
 
-public class StreamSettings extends AppCompatActivity {
+public class StreamSettings extends AppCompatActivity implements SearchPreferenceResultListener {
     private PreferenceConfiguration previousPrefs;
     private int previousDisplayPixelCount;
 
@@ -93,6 +96,12 @@ public class StreamSettings extends AppCompatActivity {
         getSupportFragmentManager().beginTransaction().replace(
                 R.id.stream_settings, prefsFragment
         ).commitAllowingStateLoss();
+    }
+
+    @Override
+    public void onSearchResultClicked(SearchPreferenceResult result) {
+        result.closeSearchPage(this);
+        prefsFragment.showSearchResult(result);
     }
 
     @Override
@@ -337,6 +346,27 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public void onCreatePreferences(Bundle bundle, String s) {
             initializePreferences();
+            SearchPreference search = findPreference("searchPreference");
+            if (search != null) {
+                search.getSearchConfiguration().setActivity((AppCompatActivity) requireActivity());
+                search.getSearchConfiguration().index(R.xml.preferences);
+            }
+        }
+
+        // Upstream dropped search because results inside collapsed "Advanced" groups could not be shown; expand them first
+        public void showSearchResult(SearchPreferenceResult result) {
+            expandAll(getPreferenceScreen());
+            getListView().setAdapter(onCreateAdapter(getPreferenceScreen()));
+            result.highlight(this);
+        }
+
+        private static void expandAll(androidx.preference.PreferenceGroup group) {
+            group.setInitialExpandedChildrenCount(Integer.MAX_VALUE);
+            for (int i = 0; i < group.getPreferenceCount(); i++) {
+                if (group.getPreference(i) instanceof androidx.preference.PreferenceGroup) {
+                    expandAll((androidx.preference.PreferenceGroup) group.getPreference(i));
+                }
+            }
         }
 
         public void initializePreferences() {
