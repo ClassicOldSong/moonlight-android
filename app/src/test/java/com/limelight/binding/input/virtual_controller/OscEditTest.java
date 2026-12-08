@@ -102,4 +102,19 @@ public class OscEditTest {
         for (VirtualControllerElement element : controller.getElements()) ids.add(element.elementId);
         return ids;
     }
+
+    @Test
+    public void separateMovesButtonsApartInsideTheScreen() {
+        List<int[]> boxes = Arrays.asList(new int[]{0, 0, 100, 100}, new int[]{60, 10, 100, 100},
+                new int[]{80, 50, 100, 100}, null);
+        List<int[]> moved = VirtualController.separate(boxes, 1000, 500);
+        assertTrue(VirtualController.overlappingPairs(moved).isEmpty());
+        assertEquals(0, moved.get(0)[0]); // the lowest button stays put
+        for (int[] box : moved) {
+            if (box != null) {
+                assertTrue(box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= 1000 && box[1] + box[3] <= 500);
+            }
+        }
+        assertEquals(null, moved.get(3));
+    }
 }

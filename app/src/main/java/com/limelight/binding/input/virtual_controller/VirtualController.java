@@ -459,6 +459,45 @@ public class VirtualController {
         return pairs;
     }
 
+    /**
+     * Moves the upper button of each overlapping pair out the shortest way that stays on screen
+     * (maxW/maxH 0 = no limit). Returns new boxes; buttons that cannot be freed keep overlapping.
+     */
+    static List<int[]> separate(List<int[]> boxes, int maxW, int maxH) {
+        List<int[]> out = new ArrayList<>();
+        for (int[] box : boxes) {
+            out.add(box == null ? null : box.clone());
+        }
+        for (int pass = 0; pass < 20; pass++) {
+            List<int[]> pairs = overlappingPairs(out);
+            if (pairs.isEmpty()) {
+                break;
+            }
+            for (int[] pair : pairs) {
+                int[] a = out.get(pair[0]);
+                int[] b = out.get(pair[1]);
+                if (!intersects(a, b)) {
+                    continue;
+                }
+                int[][] moves = {
+                        {a[0] + a[2] - b[0], 0}, {a[0] - b[0] - b[2], 0},
+                        {0, a[1] + a[3] - b[1]}, {0, a[1] - b[1] - b[3]}};
+                java.util.Arrays.sort(moves, (m, n) -> Integer.compare(
+                        Math.abs(m[0]) + Math.abs(m[1]), Math.abs(n[0]) + Math.abs(n[1])));
+                for (int[] move : moves) {
+                    int x = b[0] + move[0];
+                    int y = b[1] + move[1];
+                    if (x >= 0 && y >= 0 && (maxW <= 0 || x + b[2] <= maxW) && (maxH <= 0 || y + b[3] <= maxH)) {
+                        b[0] = x;
+                        b[1] = y;
+                        break;
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
     private void checkOverlaps(Runnable save) {
         List<int[]> boxes = new ArrayList<>();
         for (VirtualControllerElement element : elements) {
@@ -480,6 +519,13 @@ public class VirtualController {
                 .setMessage(context.getString(R.string.osc_editor_overlap_message, names.toString()))
                 .setPositiveButton(R.string.osc_editor_overlap_fix, (d, w) -> {
                     startEditing();
+                    beginChange();
+                    List<int[]> moved = separate(boxes, frame_layout.getWidth(), frame_layout.getHeight());
+                    for (int i = 0; i < elements.size(); i++) {
+                        if (boxes.get(i) != null) {
+                            elements.get(i).nudge(moved.get(i)[0] - boxes.get(i)[0], moved.get(i)[1] - boxes.get(i)[1]);
+                        }
+                    }
                     select(first);
                 })
                 .setNegativeButton(R.string.osc_editor_overlap_save, (d, w) -> save.run())

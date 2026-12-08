@@ -466,6 +466,9 @@ public class VirtualControllerConfigurationLoader {
             el.getInt("LEFT");
             el.getInt("TOP");
             el.getBoolean("ENABLED");
+            if (el.has("Z")) {
+                el.getInt("Z");
+            }
             // Android reads -1 and -2 as MATCH_PARENT and WRAP_CONTENT, so a size must be positive
             if (el.getInt("WIDTH") <= 0 || el.getInt("HEIGHT") <= 0) {
                 throw new IllegalArgumentException("Invalid size for " + key);
