@@ -274,4 +274,26 @@
     <string name="summary_enable_perf_overlay">Akış sırasında gerçek zamanlı akış performansı bilgilerini görüntüleyin</string>
     <string name="title_enable_commit_text">Commit-text girişini etkinleştir (kaydırma/sesli)</string>
     <string name="summary_enable_commit_text">Yazılım klavyelerinden çok karakterli metni iletir (sürükleyerek yazma, tahminler, sesli dikte). Tuş bazlı girişe ihtiyaç duyan oyunlarda sorun yaratabilir.</string>
+    <string name="profile_export_done">Profil dışa aktarıldı.</string>
+    <string name="title_import_gamepad_layout">Ekran kontrolleri düzenini içe aktar (JSON)</string>
+    <string name="title_export_gamepad_layout">Ekran kontrolleri düzenini dışa aktar (JSON)</string>
+    <string name="summary_import_gamepad_layout">Bu işlem mevcut ekran kontrolleri düzeninin üzerine yazacaktır.</string>
+    <string name="summary_export_gamepad_layout">Ekran kontrolleri düzenini JSON olarak dışa aktar</string>
+    <string name="category_backup_restore">Yedekleme ve geri yükleme</string>
+    <string name="title_backup_export_all">Tüm ayarları dışa aktar</string>
+    <string name="summary_backup_export_all">Tüm ayarları, profilleri, ekran kontrolleri ve klavye düzenlerini, özel tuşları ve gizli uygulamaları tek dosyaya kaydeder. Eşleştirilmiş bilgisayarlar dahil değildir.</string>
+    <string name="title_backup_import_all">Tüm ayarları içe aktar</string>
+    <string name="summary_backup_import_all">Tüm ayarları ve profilleri bir yedekleme dosyasıyla değiştirir. Ardından uygulama yeniden başlatılır.</string>
+    <string name="backup_import_confirm_title">Tüm ayarlar değiştirilsin mi?</string>
+    <string name="backup_import_confirm_message">Bu cihazdaki tüm ayarlar, profiller ve düzenler yedekteki verilerle değiştirilecek. Eşleştirilmiş bilgisayarlar korunur. Bu işlem geri alınamaz.</string>
+    <string name="backup_import_confirm_button">Değiştir</string>
+    <string name="backup_export_done">Tüm ayarlar dışa aktarıldı.</string>
+    <string name="backup_import_wrong_file">Geçerli bir Artemis yedekleme dosyası değil. Lütfen uygun bir dosya içe aktarın.</string>
+    <string name="profile_import">Profili içe aktar</string>
+    <string name="profile_manager_title">Profiller</string>
+    <string name="profile_export">Dışa aktar</string>
+    <string name="profile_options">Profil seçenekleri</string>
+    <string name="profile_imported">Profil içe aktarıldı.</string>
+    <string name="profile_import_wrong_file">Geçerli bir Artemis profil dosyası değil. Lütfen uygun bir dosya içe aktarın.</string>
+    <string name="import_invalid_values">Bu dosyada geçersiz değerler var. Lütfen uygun bir dosya içe aktarın.</string>
 </resources>

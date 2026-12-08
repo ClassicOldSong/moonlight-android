@@ -1,2 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="profile_export_done">پرۆفایلەکە هەناردەکرا.</string>
+    <string name="title_import_gamepad_layout">هاوردەکردنی نەخشەی کۆنتڕۆڵەری سەر شاشە (JSON)</string>
+    <string name="title_export_gamepad_layout">هەناردەکردنی نەخشەی کۆنتڕۆڵەری سەر شاشە (JSON)</string>
+    <string name="summary_import_gamepad_layout">ئەمە نەخشەی ئێستای کۆنتڕۆڵەری سەر شاشە دەنووسێتەوە.</string>
+    <string name="summary_export_gamepad_layout">هەناردەکردنی نەخشەی کۆنتڕۆڵەری سەر شاشە وەک JSON</string>
+    <string name="category_backup_restore">پاشەکەوتکردن و گەڕاندنەوە</string>
+    <string name="title_backup_export_all">هەناردەکردنی هەموو ڕێکخستنەکان</string>
+    <string name="summary_backup_export_all">هەموو ڕێکخستن، پرۆفایل، نەخشەی کۆنتڕۆڵەر و تەختەکلیلی سەر شاشە، کلیلی تایبەت و ئەپی شاردراوە لە پەڕگەیەکدا هەڵبگرە. کۆمپیوتەرە جووتکراوەکان لەخۆناگرێت.</string>
+    <string name="title_backup_import_all">هاوردەکردنی هەموو ڕێکخستنەکان</string>
+    <string name="summary_backup_import_all">هەموو ڕێکخستن و پرۆفایلەکان بە پەڕگەیەکی پاشەکەوت بگۆڕە. دواتر ئەپەکە سەرلەنوێ دەستپێدەکاتەوە.</string>
+    <string name="backup_import_confirm_title">هەموو ڕێکخستنەکان بگۆڕدرێن؟</string>
+    <string name="backup_import_confirm_message">هەموو ڕێکخستن، پرۆفایل و نەخشەکانی سەر ئەم ئامێرە بە پاشەکەوتەکە دەگۆڕدرێن. کۆمپیوتەرە جووتکراوەکان دەمێننەوە. ئەمە پاشگەزبوونەوەی نییە.</string>
+    <string name="backup_import_confirm_button">گۆڕین</string>
+    <string name="backup_export_done">هەموو ڕێکخستنەکان هەناردەکران.</string>
+    <string name="backup_import_wrong_file">ئەمە پەڕگەی پاشەکەوتی Artemis نییە. تکایە پەڕگەیەکی دروست هاوردە بکە.</string>
+    <string name="profile_import">هاوردەکردنی پرۆفایل</string>
+    <string name="profile_manager_title">پرۆفایلەکان</string>
+    <string name="profile_export">هەناردەکردن</string>
+    <string name="profile_options">بژاردەکانی پرۆفایل</string>
+    <string name="profile_imported">پرۆفایلەکە هاوردەکرا.</string>
+    <string name="profile_import_wrong_file">ئەمە پەڕگەی پرۆفایلی Artemis نییە. تکایە پەڕگەیەکی دروست هاوردە بکە.</string>
+    <string name="import_invalid_values">ئەم پەڕگەیە بەهای نادروستی تێدایە. تکایە پەڕگەیەکی دروست هاوردە بکە.</string>
+</resources>

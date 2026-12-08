@@ -212,4 +212,26 @@
     <string name="error_code_prefix">Kode galat:</string>
     <string name="title_enable_commit_text">Aktifkan input commit-text (geser/suara)</string>
     <string name="summary_enable_commit_text">Meneruskan teks multi-karakter dari papan ketik lunak (gestur geser, prediksi, dikte suara). Mungkin menyebabkan masalah pada gim yang bergantung pada input per tombol.</string>
+    <string name="profile_export_done">Profil diekspor.</string>
+    <string name="title_import_gamepad_layout">Impor tata letak pengontrol di layar (JSON)</string>
+    <string name="title_export_gamepad_layout">Ekspor tata letak pengontrol di layar (JSON)</string>
+    <string name="summary_import_gamepad_layout">Ini akan menimpa tata letak pengontrol di layar saat ini.</string>
+    <string name="summary_export_gamepad_layout">Ekspor tata letak pengontrol di layar sebagai JSON</string>
+    <string name="category_backup_restore">Cadangkan &amp; pulihkan</string>
+    <string name="title_backup_export_all">Ekspor semua pengaturan</string>
+    <string name="summary_backup_export_all">Simpan semua pengaturan, profil, tata letak pengontrol dan papan ketik di layar, tombol khusus, serta aplikasi tersembunyi ke satu file. PC yang dipasangkan tidak disertakan.</string>
+    <string name="title_backup_import_all">Impor semua pengaturan</string>
+    <string name="summary_backup_import_all">Ganti semua pengaturan dan profil dengan file cadangan. Aplikasi akan dimulai ulang setelahnya.</string>
+    <string name="backup_import_confirm_title">Ganti semua pengaturan?</string>
+    <string name="backup_import_confirm_message">Semua pengaturan, profil, dan tata letak di perangkat ini akan diganti dengan cadangan. PC yang dipasangkan tetap ada. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="backup_import_confirm_button">Ganti</string>
+    <string name="backup_export_done">Semua pengaturan diekspor.</string>
+    <string name="backup_import_wrong_file">Bukan file cadangan Artemis. Harap impor file yang sesuai.</string>
+    <string name="profile_import">Impor profil</string>
+    <string name="profile_manager_title">Profil</string>
+    <string name="profile_export">Ekspor</string>
+    <string name="profile_options">Opsi profil</string>
+    <string name="profile_imported">Profil diimpor.</string>
+    <string name="profile_import_wrong_file">Bukan file profil Artemis. Harap impor file yang sesuai.</string>
+    <string name="import_invalid_values">File ini memiliki nilai yang tidak valid. Harap impor file yang sesuai.</string>
 </resources>

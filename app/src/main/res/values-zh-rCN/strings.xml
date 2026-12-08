@@ -715,4 +715,26 @@
 
     <string name="title_checkbox_full_screen">启用全屏</string>
     <string name="summary_checkbox_full_screen">使用沉浸模式隐藏系统状态栏</string>
+    <string name="profile_export_done">配置已导出。</string>
+    <string name="title_import_gamepad_layout">导入虚拟手柄布局（JSON）</string>
+    <string name="title_export_gamepad_layout">导出虚拟手柄布局（JSON）</string>
+    <string name="summary_import_gamepad_layout">这将覆盖当前的虚拟手柄布局。</string>
+    <string name="summary_export_gamepad_layout">将虚拟手柄布局导出为 JSON</string>
+    <string name="category_backup_restore">备份与恢复</string>
+    <string name="title_backup_export_all">导出全部设置</string>
+    <string name="summary_backup_export_all">将所有设置、配置文件、虚拟手柄和键盘布局、特殊按键及隐藏应用保存到单个文件中。不包含已配对的电脑。</string>
+    <string name="title_backup_import_all">导入全部设置</string>
+    <string name="summary_backup_import_all">使用备份文件替换所有设置和配置文件。完成后应用将重启。</string>
+    <string name="backup_import_confirm_title">替换全部设置？</string>
+    <string name="backup_import_confirm_message">此设备上的所有设置、配置文件和布局都将被备份文件替换。已配对的电脑将保留。此操作无法撤销。</string>
+    <string name="backup_import_confirm_button">替换</string>
+    <string name="backup_export_done">全部设置已导出。</string>
+    <string name="backup_import_wrong_file">不是有效的 Artemis 备份文件，请导入正确的文件。</string>
+    <string name="profile_import">导入配置</string>
+    <string name="profile_manager_title">配置文件</string>
+    <string name="profile_export">导出</string>
+    <string name="profile_options">配置选项</string>
+    <string name="profile_imported">配置已导入。</string>
+    <string name="profile_import_wrong_file">不是有效的 Artemis 配置文件，请导入正确的文件。</string>
+    <string name="import_invalid_values">此文件包含无效值，请导入正确的文件。</string>
 </resources>

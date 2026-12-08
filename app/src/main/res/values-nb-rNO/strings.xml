@@ -209,4 +209,26 @@
     <string name="perf_overlay_streamdetails">Videostrøm: %1$s %2$.2f BPS</string>
     <string name="title_enable_commit_text">Aktiver commit-tekst-input (sveip/stemme)</string>
     <string name="summary_enable_commit_text">Sender tekst med flere tegn fra skjermtastaturet (gesture-skriving, forslag, stemmediktat). Kan skape problemer i spill som krever tast-for-tast-inndata.</string>
+    <string name="profile_export_done">Profil eksportert.</string>
+    <string name="title_import_gamepad_layout">Importer oppsett for skjermkontroller (JSON)</string>
+    <string name="title_export_gamepad_layout">Eksporter oppsett for skjermkontroller (JSON)</string>
+    <string name="summary_import_gamepad_layout">Dette vil overskrive det gjeldende oppsettet for skjermkontroller.</string>
+    <string name="summary_export_gamepad_layout">Eksporter oppsett for skjermkontroller som JSON</string>
+    <string name="category_backup_restore">Sikkerhetskopiering og gjenoppretting</string>
+    <string name="title_backup_export_all">Eksporter alle innstillinger</string>
+    <string name="summary_backup_export_all">Lagre alle innstillinger, profiler, skjermkontroller- og tastaturoppsett, spesialtaster og skjulte apper i én fil. Parrede PC-er inkluderes ikke.</string>
+    <string name="title_backup_import_all">Importer alle innstillinger</string>
+    <string name="summary_backup_import_all">Erstatt alle innstillinger og profiler med en sikkerhetskopifil. Appen starter på nytt etterpå.</string>
+    <string name="backup_import_confirm_title">Erstatte alle innstillinger?</string>
+    <string name="backup_import_confirm_message">Alle innstillinger, profiler og oppsett på denne enheten blir erstattet av sikkerhetskopien. Parrede PC-er beholdes. Dette kan ikke angres.</string>
+    <string name="backup_import_confirm_button">Erstatt</string>
+    <string name="backup_export_done">Alle innstillinger eksportert.</string>
+    <string name="backup_import_wrong_file">Ikke en Artemis-sikkerhetskopifil. Importer en gyldig fil.</string>
+    <string name="profile_import">Importer profil</string>
+    <string name="profile_manager_title">Profiler</string>
+    <string name="profile_export">Eksporter</string>
+    <string name="profile_options">Profilalternativer</string>
+    <string name="profile_imported">Profil importert.</string>
+    <string name="profile_import_wrong_file">Ikke en Artemis-profilfil. Importer en gyldig fil.</string>
+    <string name="import_invalid_values">Denne filen inneholder ugyldige verdier. Importer en gyldig fil.</string>
 </resources>

@@ -676,4 +676,26 @@
     <string name="render_mode_2d">По умолчанию 2D</string>
     <string name="title_checkbox_full_screen">Включить полноэкранный режим</string>
     <string name="summary_checkbox_full_screen">Скрывать системные панели в режиме погружения</string>
+    <string name="profile_export_done">Профиль экспортирован.</string>
+    <string name="title_import_gamepad_layout">Импорт раскладки экранного контроллера (JSON)</string>
+    <string name="title_export_gamepad_layout">Экспорт раскладки экранного контроллера (JSON)</string>
+    <string name="summary_import_gamepad_layout">Текущая раскладка экранного контроллера будет перезаписана.</string>
+    <string name="summary_export_gamepad_layout">Экспортировать раскладку экранного контроллера в JSON</string>
+    <string name="category_backup_restore">Резервное копирование и восстановление</string>
+    <string name="title_backup_export_all">Экспорт всех настроек</string>
+    <string name="summary_backup_export_all">Сохранить все настройки, профили, раскладки экранного контроллера и клавиатуры, спец-клавиши и скрытые приложения в один файл. Сопряжённые ПК не включаются.</string>
+    <string name="title_backup_import_all">Импорт всех настроек</string>
+    <string name="summary_backup_import_all">Заменить все настройки и профили из файла резервной копии. После этого приложение перезапустится.</string>
+    <string name="backup_import_confirm_title">Заменить все настройки?</string>
+    <string name="backup_import_confirm_message">Все настройки, профили и раскладки на этом устройстве будут заменены данными из резервной копии. Сопряжённые ПК сохранятся. Это действие необратимо.</string>
+    <string name="backup_import_confirm_button">Заменить</string>
+    <string name="backup_export_done">Все настройки экспортированы.</string>
+    <string name="backup_import_wrong_file">Это не файл резервной копии Artemis. Выберите подходящий файл.</string>
+    <string name="profile_import">Импорт профиля</string>
+    <string name="profile_manager_title">Профили</string>
+    <string name="profile_export">Экспорт</string>
+    <string name="profile_options">Параметры профиля</string>
+    <string name="profile_imported">Профиль импортирован.</string>
+    <string name="profile_import_wrong_file">Это не файл профиля Artemis. Выберите подходящий файл.</string>
+    <string name="import_invalid_values">В файле содержатся некорректные значения. Выберите подходящий файл.</string>
 </resources>

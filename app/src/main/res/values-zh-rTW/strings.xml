@@ -792,4 +792,26 @@
 
 	<string name="title_checkbox_full_screen">啟用全螢幕</string>
 	<string name="summary_checkbox_full_screen">以沉浸模式隱藏系統列</string>
+    <string name="profile_export_done">已匯出設定檔。</string>
+    <string name="title_import_gamepad_layout">匯入螢幕控制版面（JSON）</string>
+    <string name="title_export_gamepad_layout">匯出螢幕控制版面（JSON）</string>
+    <string name="summary_import_gamepad_layout">這會覆寫目前的螢幕控制版面。</string>
+    <string name="summary_export_gamepad_layout">將螢幕控制版面匯出為 JSON</string>
+    <string name="category_backup_restore">備份與還原</string>
+    <string name="title_backup_export_all">匯出所有設定</string>
+    <string name="summary_backup_export_all">將所有設定、設定檔、螢幕控制與鍵盤佈局、特殊按鍵及隱藏應用程式儲存至單一檔案。不包含已配對的電腦。</string>
+    <string name="title_backup_import_all">匯入所有設定</string>
+    <string name="summary_backup_import_all">使用備份檔案取代所有設定與設定檔。之後應用程式將會重新啟動。</string>
+    <string name="backup_import_confirm_title">取代所有設定？</string>
+    <string name="backup_import_confirm_message">此裝置上的所有設定、設定檔與版面配置都將被備份檔案取代。已配對的電腦會保留。此操作無法復原。</string>
+    <string name="backup_import_confirm_button">取代</string>
+    <string name="backup_export_done">已匯出所有設定。</string>
+    <string name="backup_import_wrong_file">這不是 Artemis 備份檔案，請匯入正確的檔案。</string>
+    <string name="profile_import">匯入設定檔</string>
+    <string name="profile_manager_title">設定檔</string>
+    <string name="profile_export">匯出</string>
+    <string name="profile_options">設定檔選項</string>
+    <string name="profile_imported">已匯入設定檔。</string>
+    <string name="profile_import_wrong_file">這不是 Artemis 設定檔，請匯入正確的檔案。</string>
+    <string name="import_invalid_values">此檔案包含無效數值，請匯入正確的檔案。</string>
 </resources>

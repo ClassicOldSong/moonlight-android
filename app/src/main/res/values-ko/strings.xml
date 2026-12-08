@@ -289,4 +289,26 @@
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="title_enable_commit_text">커밋 텍스트 입력 활성화 (스와이프/음성)</string>
     <string name="summary_enable_commit_text">소프트 키보드의 여러 글자 입력(제스처 타이핑, 예측, 음성 입력)을 PC로 전달합니다. 키 단위 입력에 의존하는 게임에서는 문제가 발생할 수 있습니다.</string>
+    <string name="profile_export_done">프로필을 내보냈습니다.</string>
+    <string name="title_import_gamepad_layout">가상 컨트롤러 배치 가져오기 (JSON)</string>
+    <string name="title_export_gamepad_layout">가상 컨트롤러 배치 내보내기 (JSON)</string>
+    <string name="summary_import_gamepad_layout">현재 가상 컨트롤러 배치를 덮어씁니다.</string>
+    <string name="summary_export_gamepad_layout">가상 컨트롤러 배치를 JSON으로 내보냅니다</string>
+    <string name="category_backup_restore">백업 및 복원</string>
+    <string name="title_backup_export_all">모든 설정 내보내기</string>
+    <string name="summary_backup_export_all">모든 설정, 프로필, 가상 컨트롤러 및 키보드 배치, 특수 키, 숨긴 앱을 하나의 파일로 저장합니다. 페어링된 PC는 포함되지 않습니다.</string>
+    <string name="title_backup_import_all">모든 설정 가져오기</string>
+    <string name="summary_backup_import_all">백업 파일로 모든 설정과 프로필을 바꿉니다. 완료 후 앱이 다시 시작됩니다.</string>
+    <string name="backup_import_confirm_title">모든 설정을 바꾸시겠습니까?</string>
+    <string name="backup_import_confirm_message">이 기기의 모든 설정, 프로필 및 배치가 백업 내용으로 대체됩니다. 페어링된 PC는 유지됩니다. 이 작업은 되돌릴 수 없습니다.</string>
+    <string name="backup_import_confirm_button">바꾸기</string>
+    <string name="backup_export_done">모든 설정을 내보냈습니다.</string>
+    <string name="backup_import_wrong_file">Artemis 백업 파일이 아닙니다. 올바른 파일을 가져오세요.</string>
+    <string name="profile_import">프로필 가져오기</string>
+    <string name="profile_manager_title">프로필</string>
+    <string name="profile_export">내보내기</string>
+    <string name="profile_options">프로필 옵션</string>
+    <string name="profile_imported">프로필을 가져왔습니다.</string>
+    <string name="profile_import_wrong_file">Artemis 프로필 파일이 아닙니다. 올바른 파일을 가져오세요.</string>
+    <string name="import_invalid_values">이 파일에 잘못된 값이 포함되어 있습니다. 올바른 파일을 가져오세요.</string>
 </resources>
