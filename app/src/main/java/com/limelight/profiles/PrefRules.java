@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.XmlResourceParser;
 
 import com.limelight.R;
+import com.limelight.binding.input.virtual_controller.GamepadLayouts;
 
 import org.xmlpull.v1.XmlPullParser;
 
@@ -102,6 +103,8 @@ public final class PrefRules {
         if (!(value instanceof String)) return false;
         String s = (String) value;
         if ("list_resolution".equals(key)) return s.matches("[1-9]\\d{0,4}x[1-9]\\d{0,4}");
+        // The layout list is filled with the saved layouts' file names when the screen opens
+        if (GamepadLayouts.ACTIVE_KEY.equals(key)) return GamepadLayouts.DEFAULT.equals(s) || GamepadLayouts.isLayoutFile(s);
         if ("list_fps".equals(key)) return s.matches("[1-9]\\d{0,3}(\\.\\d+)?");
         return false;
     }

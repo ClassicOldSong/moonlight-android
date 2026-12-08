@@ -217,14 +217,18 @@ public class SettingsBackupTest {
     @Test
     public void backupRoundTripKeepsNamedLayouts() throws Exception {
         Context c = ApplicationProvider.getApplicationContext();
-        String file = GamepadLayouts.add(c, "Racing", Collections.singletonMap("1", "{\"LEFT\":1}"));
+        String file = GamepadLayouts.add(c, "Racing", Collections.singletonMap("1", "{\"LEFT\":1,\"TOP\":2,\"WIDTH\":3,\"HEIGHT\":4,\"ENABLED\":true}"));
+        c.getSharedPreferences(c.getPackageName() + "_preferences", Context.MODE_PRIVATE).edit()
+                .putString(GamepadLayouts.ACTIVE_KEY, file).commit();
         String backup = SettingsBackup.export(c);
         GamepadLayouts.delete(c, file);
         assertFalse(GamepadLayouts.list(c).containsKey(file));
 
         SettingsBackup.restore(c, backup);
         assertEquals("Racing", GamepadLayouts.list(c).get(file));
-        assertEquals("{\"LEFT\":1}", GamepadLayouts.content(c, file).get("1"));
+        assertEquals("{\"LEFT\":1,\"TOP\":2,\"WIDTH\":3,\"HEIGHT\":4,\"ENABLED\":true}", GamepadLayouts.content(c, file).get("1"));
+        assertEquals(file, c.getSharedPreferences(c.getPackageName() + "_preferences", Context.MODE_PRIVATE)
+                .getString(GamepadLayouts.ACTIVE_KEY, null));
 
         String evil = "{\"artemisBackupVersion\":1,\"prefs\":{\"OSC_Layout_../evil\":"
                 + "{\"1\":{\"t\":\"string\",\"v\":\"x\"}}},\"profiles\":null}";

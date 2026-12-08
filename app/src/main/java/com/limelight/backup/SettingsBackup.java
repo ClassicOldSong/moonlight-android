@@ -111,7 +111,7 @@ public final class SettingsBackup {
                     throw new IllegalArgumentException("Wrong type for " + kv.getKey());
                 }
                 if (name.equals(allowed.get(0))) rules.check(kv.getKey(), value);
-                if (name.equals(VirtualControllerConfigurationLoader.OSC_PREFERENCE)) {
+                if (name.equals(VirtualControllerConfigurationLoader.OSC_PREFERENCE) || GamepadLayouts.isLayoutFile(name)) {
                     VirtualControllerConfigurationLoader.checkLayoutEntry(kv.getKey(), value);
                 }
                 vals.put(kv.getKey(), value);
