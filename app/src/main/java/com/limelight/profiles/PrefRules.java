@@ -23,19 +23,30 @@ public final class PrefRules {
 
     private final Map<String, Set<String>> choices;
     private final Map<String, int[]> ranges;
+    private final Map<String, Class<?>> types;
 
     public PrefRules(Map<String, Set<String>> choices, Map<String, int[]> ranges) {
+        this(choices, ranges, new HashMap<>());
+    }
+
+    public PrefRules(Map<String, Set<String>> choices, Map<String, int[]> ranges, Map<String, Class<?>> types) {
         this.choices = choices;
         this.ranges = ranges;
+        this.types = types;
     }
 
     public static PrefRules load(Context c) {
         Map<String, Set<String>> choices = new HashMap<>();
         Map<String, int[]> ranges = new HashMap<>();
+        Map<String, Class<?>> types = new HashMap<>();
         try (XmlResourceParser p = c.getResources().getXml(R.xml.preferences)) {
             for (int ev = p.getEventType(); ev != XmlPullParser.END_DOCUMENT; ev = p.next()) {
                 if (ev != XmlPullParser.START_TAG) continue;
                 String key = p.getAttributeValue(ANDROID_NS, "key");
+                Class<?> type = typeOf(p.getName());
+                if (key != null && type != null) {
+                    types.put(key, type);
+                }
                 if ("ListPreference".equals(p.getName())) {
                     int values = p.getAttributeResourceValue(ANDROID_NS, "entryValues", 0);
                     if (key != null && values != 0) {
@@ -52,11 +63,29 @@ public final class PrefRules {
         }
         // The custom bitrate box can save more than the slider's maximum
         ranges.put("seekbar_bitrate_kbps", new int[]{0, Integer.MAX_VALUE});
-        return new PrefRules(choices, ranges);
+        return new PrefRules(choices, ranges, types);
+    }
+
+    // The type each kind of setting saves; a key the user never changed is not in the prefs to compare with
+    private static Class<?> typeOf(String tag) {
+        switch (tag) {
+            case "CheckBoxPreference":
+            case "com.limelight.preferences.SmallIconCheckboxPreference":
+                return Boolean.class;
+            case "ListPreference":
+            case "EditTextPreference":
+                return String.class;
+            default:
+                return null;
+        }
     }
 
     /** Throws IllegalArgumentException if the settings screen could not have saved this value. */
     public void check(String key, Object value) {
+        Class<?> type = types.get(key);
+        if (type != null && !type.isInstance(value)) {
+            throw new IllegalArgumentException("Wrong type for " + key + ": " + value);
+        }
         Set<String> allowed = choices.get(key);
         if (allowed != null && !allowed.contains(value) && !runtimeChoice(key, value)) {
             throw new IllegalArgumentException("Invalid value for " + key + ": " + value);

@@ -441,6 +441,33 @@ public class VirtualControllerConfigurationLoader {
         return metrics;
     }
 
+    /** Throws unless the layout editor could have saved this value for this key of a layout file. */
+    public static void checkLayoutEntry(String key, Object value) {
+        if (!(value instanceof String)) {
+            throw new IllegalArgumentException("Layout value is not text: " + key);
+        }
+        try {
+            if (SCREEN_KEY.equals(key)) {
+                String[] size = ((String) value).split(",");
+                if (size.length != 2 || Integer.parseInt(size[0].trim()) <= 0 || Integer.parseInt(size[1].trim()) <= 0) {
+                    throw new IllegalArgumentException("Invalid SCREEN value");
+                }
+                return;
+            }
+            Integer.parseInt(key);
+            JSONObject el = new JSONObject((String) value);
+            el.getInt("LEFT");
+            el.getInt("TOP");
+            el.getBoolean("ENABLED");
+            // Android reads -1 and -2 as MATCH_PARENT and WRAP_CONTENT, so a size must be positive
+            if (el.getInt("WIDTH") <= 0 || el.getInt("HEIGHT") <= 0) {
+                throw new IllegalArgumentException("Invalid size for " + key);
+            }
+        } catch (JSONException e) {
+            throw new IllegalArgumentException("Invalid layout entry " + key, e);
+        }
+    }
+
     public static void saveProfile(final VirtualController controller,
                                    final Context context) {
         SharedPreferences.Editor prefEditor = context.getSharedPreferences(OSC_PREFERENCE, Activity.MODE_PRIVATE).edit();

@@ -37,7 +37,7 @@ public class SettingsBackupTest {
         main.edit().putString("list_resolution", "1920x1200").putInt("seekbar_bitrate_kbps", 40000)
                 .putLong("big", 5_000_000_000L).putFloat("f", 0.75f).putBoolean("b", true)
                 .putStringSet("s", new HashSet<>(Arrays.asList("a", "b"))).commit();
-        c.getSharedPreferences("OSC", Context.MODE_PRIVATE).edit().putString("1", "{\"LEFT\":1}").commit();
+        c.getSharedPreferences("OSC", Context.MODE_PRIVATE).edit().putString("1", "{\"LEFT\":1,\"TOP\":2,\"WIDTH\":3,\"HEIGHT\":4,\"ENABLED\":true}").commit();
         c.getSharedPreferences("OSC_Keyboard_3", Context.MODE_PRIVATE).edit().putString("k", "v").commit();
         c.getSharedPreferences("GlPreferences", Context.MODE_PRIVATE).edit().putString("gl", "cache").commit();
 
@@ -63,7 +63,7 @@ public class SettingsBackupTest {
         SettingsBackup.restore(c, backup);
 
         assertEquals(mainBefore, main.getAll()); // equals() also checks Integer vs Long vs Float vs Set
-        assertEquals("{\"LEFT\":1}", c.getSharedPreferences("OSC", Context.MODE_PRIVATE).getString("1", null));
+        assertEquals("{\"LEFT\":1,\"TOP\":2,\"WIDTH\":3,\"HEIGHT\":4,\"ENABLED\":true}", c.getSharedPreferences("OSC", Context.MODE_PRIVATE).getString("1", null));
         assertEquals("v", c.getSharedPreferences("OSC_Keyboard_3", Context.MODE_PRIVATE).getString("k", null));
         assertEquals("cache", c.getSharedPreferences("GlPreferences", Context.MODE_PRIVATE).getString("gl", null));
         assertEquals(1, pm.getProfiles().size());
@@ -182,5 +182,32 @@ public class SettingsBackupTest {
         SettingsBackup.restore(c, json);
         SharedPreferences main = c.getSharedPreferences(c.getPackageName() + "_preferences", Context.MODE_PRIVATE);
         assertEquals(23000, main.getInt("seekbar_bitrate_kbps", 0));
+    }
+
+    @Test
+    public void layoutEntriesMustBeUsable() {
+        com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.checkLayoutEntry(
+                "1", "{\"LEFT\":1,\"TOP\":2,\"WIDTH\":3,\"HEIGHT\":4,\"ENABLED\":true}");
+        com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.checkLayoutEntry("SCREEN", "1920,1200");
+        String[][] bad = {
+                {"1", "{\"LEFT\":1,\"TOP\":2,\"WIDTH\":-1,\"HEIGHT\":4,\"ENABLED\":true}"},
+                {"1", "{\"LEFT\":1}"},
+                {"x", "{\"LEFT\":1,\"TOP\":2,\"WIDTH\":3,\"HEIGHT\":4,\"ENABLED\":true}"},
+                {"SCREEN", "0,1200"},
+        };
+        for (String[] entry : bad) {
+            try {
+                com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.checkLayoutEntry(entry[0], entry[1]);
+                fail("accepted " + entry[1]);
+            } catch (IllegalArgumentException expected) {
+                // ok
+            }
+        }
+        try {
+            com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.checkLayoutEntry("1", true);
+            fail("accepted a boolean");
+        } catch (IllegalArgumentException expected) {
+            // ok
+        }
     }
 }

@@ -106,6 +106,9 @@ public final class SettingsBackup {
                     throw new IllegalArgumentException("Wrong type for " + kv.getKey());
                 }
                 if (name.equals(allowed.get(0))) rules.check(kv.getKey(), value);
+                if (name.equals(VirtualControllerConfigurationLoader.OSC_PREFERENCE)) {
+                    VirtualControllerConfigurationLoader.checkLayoutEntry(kv.getKey(), value);
+                }
                 vals.put(kv.getKey(), value);
             }
             parsed.put(name, vals);
@@ -176,8 +179,8 @@ public final class SettingsBackup {
         JsonElement v = tv.get("v");
         switch (tv.get("t").getAsString()) {
             case "string": return v.getAsString();
-            case "int": return v.getAsInt();
-            case "long": return v.getAsLong();
+            case "int": return (int) ProfileJson.whole(v, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            case "long": return ProfileJson.whole(v, Long.MIN_VALUE, Long.MAX_VALUE);
             case "float": return v.getAsFloat();
             case "bool": return v.getAsBoolean();
             case "set":

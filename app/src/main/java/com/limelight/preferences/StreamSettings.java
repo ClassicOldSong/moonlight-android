@@ -1085,9 +1085,9 @@ public class StreamSettings extends AppCompatActivity {
                             }
                             continue;
                         }
-                        Integer.parseInt(key);
-                        JSONObject el = new JSONObject(object.getString(key));
-                        el.getInt("LEFT"); el.getInt("TOP"); el.getInt("WIDTH"); el.getInt("HEIGHT"); el.getBoolean("ENABLED");
+                        Object value = object.get(key);
+                        com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.checkLayoutEntry(key,
+                                value instanceof JSONObject ? value.toString() : value);
                     }
                     SharedPreferences.Editor prefEditor = requireActivity().getSharedPreferences(
                             com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.OSC_PREFERENCE, Activity.MODE_PRIVATE).edit();

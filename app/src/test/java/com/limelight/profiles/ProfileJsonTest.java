@@ -132,4 +132,40 @@ public class ProfileJsonTest {
         assertEquals("2560x1440", p.options.get("list_resolution"));
         assertEquals(100, p.options.get("seekbar_osc_opacity"));
     }
+
+    @Test
+    public void rejectsWrongTypesForKeysTheAppHasNotSaved() {
+        Map<String, Class<?>> types = new HashMap<>();
+        types.put("checkbox_x", Boolean.class);
+        types.put("list_x", String.class);
+        PrefRules typed = new PrefRules(new HashMap<>(), new HashMap<>(), types);
+        for (String options : new String[]{"{\"checkbox_x\":[\"a\"]}", "{\"checkbox_x\":\"yes\"}", "{\"list_x\":1}"}) {
+            try {
+                ProfileJson.parse("{\"artemisProfileVersion\":1,\"options\":" + options + "}", new HashMap<>(), typed);
+                fail("accepted " + options);
+            } catch (ProfileJson.WrongFileException e) {
+                fail("wrong error for " + options);
+            } catch (IllegalArgumentException expected) {
+                // ok
+            }
+        }
+    }
+
+    @Test
+    public void rejectsFractionsForWholeNumberSettings() {
+        Map<String, Object> hints = new HashMap<>();
+        hints.put("i", 1);
+        hints.put("l", 1L);
+        assertEquals(40, ProfileJson.parse("{\"artemisProfileVersion\":1,\"options\":{\"i\":40.0}}", hints, NO_RULES).options.get("i"));
+        for (String options : new String[]{"{\"i\":40.5}", "{\"l\":1.5}", "{\"i\":3000000000}"}) {
+            try {
+                ProfileJson.parse("{\"artemisProfileVersion\":1,\"options\":" + options + "}", hints, NO_RULES);
+                fail("accepted " + options);
+            } catch (ProfileJson.WrongFileException e) {
+                fail("wrong error for " + options);
+            } catch (IllegalArgumentException expected) {
+                // ok
+            }
+        }
+    }
 }

@@ -91,6 +91,19 @@ public final class ProfileJson {
         return out;
     }
 
+    /** The number as a long; throws for a fraction or out of range, which getAsInt() would silently cut. */
+    public static long whole(JsonElement v, long min, long max) {
+        try {
+            long n = v.getAsBigDecimal().longValueExact();
+            if (n < min || n > max) {
+                throw new ArithmeticException();
+            }
+            return n;
+        } catch (ArithmeticException | NumberFormatException e) {
+            throw new IllegalArgumentException("Not a whole number in range: " + v);
+        }
+    }
+
     static Object typed(JsonElement v, Object like) {
         if (v.isJsonArray()) {
             if (like != null && !(like instanceof Set)) {
@@ -112,9 +125,9 @@ public final class ProfileJson {
         }
         if (like instanceof String) return p.getAsString();
         if (like instanceof Boolean) return p.getAsBoolean();
-        if (like instanceof Long) return p.getAsLong();
+        if (like instanceof Long) return whole(p, Long.MIN_VALUE, Long.MAX_VALUE);
         if (like instanceof Float) return p.getAsFloat();
-        if (like instanceof Integer) return p.getAsInt();
+        if (like instanceof Integer) return (int) whole(p, Integer.MIN_VALUE, Integer.MAX_VALUE);
         // Key never set in this app's prefs: infer from the JSON value.
         if (p.isString()) return p.getAsString();
         if (p.isBoolean()) return p.getAsBoolean();
