@@ -57,6 +57,7 @@ public abstract class VirtualControllerElement extends View {
 
     float position_pressed_x = 0;
     float position_pressed_y = 0;
+    private boolean changedThisTouch;
 
     public boolean enabled = true;
 
@@ -119,7 +120,51 @@ public abstract class VirtualControllerElement extends View {
                     paint);
         }
 
+        if (virtualController.getControllerMode() != VirtualController.ControllerMode.Active
+                && virtualController.getSelected() == this) {
+            paint.setColor(OscEditBar.accent(getContext(), android.R.attr.colorPrimary,0xFFD0BCFF));
+            paint.setStrokeWidth(getDefaultStrokeWidth() * 2);
+            paint.setStyle(Paint.Style.STROKE);
+            canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
+        }
+
         super.onDraw(canvas);
+    }
+
+    /** {left, top, width, height} in the overlay. */
+    int[] box() {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
+        return new int[] { lp.leftMargin, lp.topMargin, lp.width, lp.height };
+    }
+
+    void nudge(int dx, int dy) {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
+        lp.leftMargin = Math.max(0, lp.leftMargin + dx);
+        lp.topMargin = Math.max(0, lp.topMargin + dy);
+        requestLayout();
+    }
+
+    String label() {
+        switch (elementId) {
+            case EID_DPAD: return "D-pad";
+            case EID_LT: return "LT";
+            case EID_RT: return "RT";
+            case EID_LB: return "LB";
+            case EID_RB: return "RB";
+            case EID_A: return "A";
+            case EID_B: return "B";
+            case EID_X: return "X";
+            case EID_Y: return "Y";
+            case EID_BACK: return "Back";
+            case EID_START: return "Start";
+            case EID_LS: return "Left stick";
+            case EID_RS: return "Right stick";
+            case EID_LSB: return "L3";
+            case EID_RSB: return "R3";
+            case EID_GDB: return "Guide";
+            case EID_TOUCHPAD: return "Touchpad";
+            default: return "Button " + elementId;
+        }
     }
 
     /*
@@ -254,16 +299,27 @@ public abstract class VirtualControllerElement extends View {
                 position_pressed_y = event.getY();
                 startSize_x = getWidth();
                 startSize_y = getHeight();
+                virtualController.select(this);
 
                 if (virtualController.getControllerMode() == VirtualController.ControllerMode.MoveButtons)
                     actionEnableMove();
                 else if (virtualController.getControllerMode() == VirtualController.ControllerMode.ResizeButtons)
                     actionEnableResize();
                 else if (virtualController.getControllerMode() == VirtualController.ControllerMode.DisableEnableButtons)
+                {
+                    virtualController.beginChange();
                     actionDisableEnableButton();
+                }
+                changedThisTouch = false;
                 return true;
             }
             case MotionEvent.ACTION_MOVE: {
+                // A tap that only selects must not count as a change; one drag is one undo step
+                if (currentMode != Mode.Normal && !changedThisTouch && (event.getX() != position_pressed_x
+                        || event.getY() != position_pressed_y)) {
+                    virtualController.beginChange();
+                    changedThisTouch = true;
+                }
                 switch (currentMode) {
                     case Move: {
                         moveElement(

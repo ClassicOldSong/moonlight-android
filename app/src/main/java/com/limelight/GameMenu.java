@@ -16,6 +16,7 @@ import android.widget.Toast;
 
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
+import com.limelight.binding.input.virtual_controller.GamepadLayouts;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.KeyConfigHelper;
 import com.limelight.utils.KeyMapper;
@@ -23,6 +24,7 @@ import com.limelight.utils.KeyMapper;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -242,6 +244,20 @@ public class GameMenu implements Game.GameMenuCallbacks {
         showMenuDialog(getString(R.string.game_menu_send_keys), options.toArray(new MenuOption[options.size()]));
     }
 
+    private void showGamepadLayoutMenu() {
+        List<MenuOption> options = new ArrayList<>();
+        String active = GamepadLayouts.active(game);
+        for (Map.Entry<String, String> layout : GamepadLayouts.list(game).entrySet()) {
+            String label = (layout.getKey().equals(active) ? "\u2713 " : "") + layout.getValue();
+            options.add(new MenuOption(label, true, () -> {
+                game.switchGamepadLayout(layout.getKey());
+                Toast.makeText(game, game.getString(R.string.osc_layout_switched, layout.getValue()), Toast.LENGTH_SHORT).show();
+            }));
+        }
+        options.add(new MenuOption(getString(R.string.game_menu_cancel), null));
+        showMenuDialog(getString(R.string.game_menu_switch_gamepad_layout), options.toArray(new MenuOption[0]));
+    }
+
     private void showAdvancedMenu(GameInputDevice device) {
         List<MenuOption> options = new ArrayList<>();
         if (game.allowChangeMouseMode) {
@@ -253,6 +269,10 @@ public class GameMenu implements Game.GameMenuCallbacks {
         options.add(new MenuOption(getString(R.string.game_menu_toggle_keyboard_model), true, game::toggleKeyboardController));
         if (!game.isOnExternalDisplay()) {
             options.add(new MenuOption(getString(R.string.game_menu_toggle_virtual_model), true, game::toggleVirtualController));
+            options.add(new MenuOption(getString(R.string.game_menu_switch_gamepad_layout), () -> {
+                hideMenu();
+                showGamepadLayoutMenu();
+            }));
         }
         options.add(new MenuOption(getString(R.string.game_menu_toggle_virtual_keyboard_model), true, game::toggleFullKeyboard));
         options.add(new MenuOption(getString(R.string.game_menu_task_manager), true, () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_ESCAPE})));

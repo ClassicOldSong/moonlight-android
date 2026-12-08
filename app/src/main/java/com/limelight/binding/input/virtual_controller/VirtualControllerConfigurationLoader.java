@@ -8,6 +8,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.DisplayMetrics;
+import android.view.WindowManager;
 
 import com.limelight.R;
 import com.limelight.nvstream.input.ControllerPacket;
@@ -16,8 +17,16 @@ import com.limelight.preferences.PreferenceConfiguration;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 public class VirtualControllerConfigurationLoader {
     public static final String OSC_PREFERENCE = "OSC";
+    public static final String SCREEN_KEY = "SCREEN";
 
     private static int getPercent(
             int percent,
@@ -411,32 +420,150 @@ public class VirtualControllerConfigurationLoader {
         controller.setOpacity(config.oscOpacity);
     }
 
-    public static void saveProfile(final VirtualController controller,
-                                   final Context context) {
-        SharedPreferences.Editor prefEditor = context.getSharedPreferences(OSC_PREFERENCE, Activity.MODE_PRIVATE).edit();
+    public static int[] scaleElement(int left, int top, int width, int height,
+                                     int srcW, int srcH, int dstW, int dstH) {
+        if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) {
+            return new int[] { left, top, width, height };
+        }
+        float s = dstH / (float) srcH;
+        int newWidth = Math.round(width * s);
+        int newHeight = Math.round(height * s);
+        int newTop = Math.round(top * s);
+        float centerX = left + width / 2.0f;
+        int newLeft;
+        if (centerX < srcW / 2.0f) {
+            newLeft = Math.round(left * s);
+        } else {
+            newLeft = Math.round(dstW - (srcW - (left + width)) * s - newWidth);
+        }
+        newLeft = Math.max(0, Math.min(Math.max(0, dstW - newWidth), newLeft));
+        newTop = Math.max(0, Math.min(Math.max(0, dstH - newHeight), newTop));
+        return new int[] { newLeft, newTop, newWidth, newHeight };
+    }
 
-        for (VirtualControllerElement element : controller.getElements()) {
-            String prefKey = ""+element.elementId;
+    // getResources().getDisplayMetrics() leaves out the system bars, but the overlay covers the whole screen
+    private static DisplayMetrics realScreen(Context context) {
+        DisplayMetrics metrics = new DisplayMetrics();
+        ((WindowManager) context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(metrics);
+        return metrics;
+    }
+
+    /** Throws unless the layout editor could have saved this value for this key of a layout file. */
+    public static void checkLayoutEntry(String key, Object value) {
+        if (!(value instanceof String)) {
+            throw new IllegalArgumentException("Layout value is not text: " + key);
+        }
+        try {
+            if (SCREEN_KEY.equals(key)) {
+                String[] size = ((String) value).split(",");
+                if (size.length != 2 || Integer.parseInt(size[0].trim()) <= 0 || Integer.parseInt(size[1].trim()) <= 0) {
+                    throw new IllegalArgumentException("Invalid SCREEN value");
+                }
+                return;
+            }
+            Integer.parseInt(key);
+            JSONObject el = new JSONObject((String) value);
+            el.getInt("LEFT");
+            el.getInt("TOP");
+            el.getBoolean("ENABLED");
+            if (el.has("Z")) {
+                el.getInt("Z");
+            }
+            // Android reads -1 and -2 as MATCH_PARENT and WRAP_CONTENT, so a size must be positive
+            if (el.getInt("WIDTH") <= 0 || el.getInt("HEIGHT") <= 0) {
+                throw new IllegalArgumentException("Invalid size for " + key);
+            }
+        } catch (JSONException e) {
+            throw new IllegalArgumentException("Invalid layout entry " + key, e);
+        }
+    }
+
+    public static Map<String, String> buildProfileMap(final VirtualController controller,
+                                                      final Context context) {
+        Map<String, String> map = new LinkedHashMap<>();
+
+        List<VirtualControllerElement> elements = controller.getElements();
+        for (int z = 0; z < elements.size(); z++) {
+            VirtualControllerElement element = elements.get(z);
+            String prefKey = "" + element.elementId;
             try {
-                prefEditor.putString(prefKey, element.getConfiguration().toString());
+                // Z = stacking order, bottom first
+                map.put(prefKey, element.getConfiguration().put("Z", z).toString());
             } catch (JSONException e) {
                 e.printStackTrace();
             }
+        }
+
+        DisplayMetrics screen = realScreen(context);
+        map.put(SCREEN_KEY, screen.widthPixels + "," + screen.heightPixels);
+
+        return map;
+    }
+
+    public static void saveProfile(final VirtualController controller,
+                                   final Context context) {
+        SharedPreferences.Editor prefEditor = context.getSharedPreferences(GamepadLayouts.active(context), Activity.MODE_PRIVATE).edit();
+
+        for (Map.Entry<String, String> entry : buildProfileMap(controller, context).entrySet()) {
+            prefEditor.putString(entry.getKey(), entry.getValue());
         }
 
         prefEditor.apply();
     }
 
     public static void loadFromPreferences(final VirtualController controller, final Context context) {
-        SharedPreferences pref = context.getSharedPreferences(OSC_PREFERENCE, Activity.MODE_PRIVATE);
+        SharedPreferences pref = context.getSharedPreferences(GamepadLayouts.active(context), Activity.MODE_PRIVATE);
 
+        DisplayMetrics screen = realScreen(context);
+        int dstW = screen.widthPixels;
+        int dstH = screen.heightPixels;
+        int srcW = 0;
+        int srcH = 0;
+        boolean shouldScale = false;
+        try {
+            String screenStr = pref.getString(SCREEN_KEY, null);
+            if (screenStr != null && dstW > 0 && dstH > 0) {
+                String[] parts = screenStr.split(",");
+                if (parts.length == 2) {
+                    srcW = Integer.parseInt(parts[0].trim());
+                    srcH = Integer.parseInt(parts[1].trim());
+                    if (srcW > 0 && srcH > 0) {
+                        shouldScale = Math.abs(srcW - dstW) > dstW * 0.02f
+                                || Math.abs(srcH - dstH) > dstH * 0.02f;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            shouldScale = false;
+        }
+
+        Map<VirtualControllerElement, Integer> stack = new HashMap<>();
         for (VirtualControllerElement element : controller.getElements()) {
             String prefKey = ""+element.elementId;
 
             String jsonConfig = pref.getString(prefKey, null);
             if (jsonConfig != null) {
                 try {
-                    element.loadConfiguration(new JSONObject(jsonConfig));
+                    JSONObject config = new JSONObject(jsonConfig);
+                    if (config.has("Z")) {
+                        stack.put(element, config.getInt("Z"));
+                    }
+                    if (shouldScale) {
+                        int[] scaled = scaleElement(
+                                config.getInt("LEFT"),
+                                config.getInt("TOP"),
+                                config.getInt("WIDTH"),
+                                config.getInt("HEIGHT"),
+                                srcW, srcH, dstW, dstH);
+                        JSONObject scaledConfig = new JSONObject();
+                        scaledConfig.put("LEFT", scaled[0]);
+                        scaledConfig.put("TOP", scaled[1]);
+                        scaledConfig.put("WIDTH", scaled[2]);
+                        scaledConfig.put("HEIGHT", scaled[3]);
+                        scaledConfig.put("ENABLED", config.getBoolean("ENABLED"));
+                        config = scaledConfig;
+                    }
+                    element.loadConfiguration(config);
                 } catch (JSONException e) {
                     e.printStackTrace();
 
@@ -444,6 +571,41 @@ public class VirtualControllerConfigurationLoader {
                     pref.edit().remove(prefKey).apply();
                 }
             }
+        }
+
+        applyStack(controller, stack);
+    }
+
+    /** Restores a layout copy from buildProfileMap on the current screen, as used by undo/redo. */
+    static void applyLayout(final VirtualController controller, final Map<String, String> layout) {
+        Map<VirtualControllerElement, Integer> stack = new HashMap<>();
+        for (VirtualControllerElement element : controller.getElements()) {
+            String jsonConfig = layout.get("" + element.elementId);
+            if (jsonConfig == null) {
+                continue;
+            }
+            try {
+                JSONObject config = new JSONObject(jsonConfig);
+                element.loadConfiguration(config);
+                if (config.has("Z")) {
+                    stack.put(element, config.getInt("Z"));
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+        applyStack(controller, stack);
+    }
+
+    private static void applyStack(final VirtualController controller,
+                                   final Map<VirtualControllerElement, Integer> stack) {
+        // Layouts saved without Z keep the default stacking order
+        if (!stack.isEmpty()) {
+            List<VirtualControllerElement> order = new ArrayList<>(controller.getElements());
+            Collections.sort(order, (a, b) -> Integer.compare(
+                    stack.containsKey(a) ? stack.get(a) : -1,
+                    stack.containsKey(b) ? stack.get(b) : -1));
+            controller.applyOrder(order);
         }
     }
 }

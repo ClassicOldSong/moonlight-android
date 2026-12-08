@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:seekbar="http://schemas.moonlight-stream.com/apk/res/seekbar"
     app:iconSpaceReserved="false">
+    <com.bytehamster.lib.preferencesearch.SearchPreference android:key="searchPreference" />
 
     <PreferenceCategory
         android:key="category_video_settings"
@@ -731,13 +732,48 @@
             seekbar:min="0"
             seekbar:step="1" />
         <com.limelight.preferences.ConfirmDeleteOscPreference
-            android:dialogMessage="@string/dialog_text_reset_osc"
-            android:dialogTitle="@string/dialog_title_reset_osc"
+            android:dialogIcon="@android:drawable/ic_dialog_alert"
+            android:dialogMessage="@string/dialog_text_delete_all_osc_layouts"
+            android:dialogTitle="@string/dialog_title_delete_all_osc_layouts"
             android:key="option_reset_osc_preference"
-            android:negativeButtonText="@string/no"
-            android:positiveButtonText="@string/yes"
-            android:summary="@string/summary_reset_osc"
-            android:title="@string/title_reset_osc"
+            android:negativeButtonText="@android:string/cancel"
+            android:positiveButtonText="@string/dialog_button_delete_all_osc_layouts"
+            android:summary="@string/summary_delete_all_osc_layouts"
+            android:title="@string/title_delete_all_osc_layouts"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="OSC"
+            android:entries="@array/osc_layout_placeholder"
+            android:entryValues="@array/osc_layout_placeholder"
+            android:key="osc_layout"
+            android:summary="%s"
+            android:title="@string/title_osc_layout"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="edit_gamepad_layout"
+            android:summary="@string/summary_edit_gamepad_layout"
+            android:title="@string/title_edit_gamepad_layout"
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false" />
+
+        <Preference
+            android:key="manage_gamepad_layouts"
+            android:summary="@string/summary_manage_gamepad_layouts"
+            android:title="@string/title_manage_gamepad_layouts"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="import_gamepad_file"
+            android:summary="@string/summary_import_gamepad_layout"
+            android:title="@string/title_import_gamepad_layout"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="export_gamepad_file"
+            android:summary="@string/summary_export_gamepad_layout"
+            android:title="@string/title_export_gamepad_layout"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
@@ -1027,6 +1063,24 @@
             android:key="option_follow_update"
             android:summary="@string/summary_follow_update"
             android:title="@string/title_follow_update"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_backup_restore"
+        android:title="@string/category_backup_restore"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="backup_export_all"
+            android:summary="@string/summary_backup_export_all"
+            android:title="@string/title_backup_export_all"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="backup_import_all"
+            android:summary="@string/summary_backup_import_all"
+            android:title="@string/title_backup_import_all"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>
