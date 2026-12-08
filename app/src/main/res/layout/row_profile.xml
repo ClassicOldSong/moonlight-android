@@ -51,11 +51,11 @@
         android:src="@drawable/ic_edit" />
 
     <ImageButton
-        android:id="@+id/deleteProfile"
+        android:id="@+id/profileMenu"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Delete profile"
-        android:src="@drawable/ic_delete" />
+        android:contentDescription="@string/profile_options"
+        android:src="@drawable/ic_more_vert" />
 
 </LinearLayout>

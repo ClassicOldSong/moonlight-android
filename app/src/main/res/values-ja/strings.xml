@@ -184,4 +184,48 @@
 \nカスタム解像度を作成することに起因する問題について、私たちは責任を負いません。
 \n
 \nモニターが必要な表示設定をサポートしていない場合もあります。その場合は、仮想モニターを設定してみてください。最後に、デバイスまたはホストPCが特定の解像度またはリフレッシュレートでのストリーミングをサポートしていない場合、残念ながら運が悪かったということになります。</string>
+    <string name="profile_export_done">プロファイルをエクスポートしました。</string>
+    <string name="title_import_gamepad_layout">オンスクリーンコントローラレイアウトのインポート (JSON)</string>
+    <string name="title_export_gamepad_layout">オンスクリーンコントローラレイアウトのエクスポート (JSON)</string>
+    <string name="summary_import_gamepad_layout">JSONファイルからレイアウトを追加するか、上書きします。</string>
+    <string name="summary_export_gamepad_layout">選択したオンスクリーンコントローラレイアウトをJSONとしてエクスポート</string>
+    <string name="category_backup_restore">バックアップと復元</string>
+    <string name="title_backup_export_all">すべての設定をエクスポート</string>
+    <string name="summary_backup_export_all">すべての設定、プロファイル、オンスクリーンコントローラとキーボードのレイアウト、特殊キー、非表示アプリを1つのファイルに保存します。ペアリング済みPCは含まれません。</string>
+    <string name="title_backup_import_all">すべての設定をインポート</string>
+    <string name="summary_backup_import_all">すべての設定とプロファイルをバックアップファイルで置き換えます。完了後にアプリが再起動します。</string>
+    <string name="backup_import_confirm_title">すべての設定を置き換えますか？</string>
+    <string name="backup_import_confirm_message">このデバイスのすべての設定、プロファイル、レイアウトがバックアップで置き換えられます。ペアリング済みPCは保持されます。この操作は元に戻せません。</string>
+    <string name="backup_import_confirm_button">置き換える</string>
+    <string name="backup_export_done">すべての設定をエクスポートしました。</string>
+    <string name="backup_import_wrong_file">Artemisのバックアップファイルではありません。正しいファイルをインポートしてください。</string>
+    <string name="profile_import">プロファイルをインポート</string>
+    <string name="profile_manager_title">プロファイル</string>
+    <string name="profile_export">エクスポート</string>
+    <string name="profile_options">プロファイルオプション</string>
+    <string name="profile_imported">プロファイルをインポートしました。</string>
+    <string name="profile_import_wrong_file">Artemisのプロファイルファイルではありません。正しいファイルをインポートしてください。</string>
+    <string name="import_invalid_values">このファイルには無効な値が含まれています。正しいファイルをインポートしてください。</string>
+    <string name="title_delete_all_osc_layouts">すべてのカスタムオンスクリーンコントローラレイアウトを削除</string>
+    <string name="summary_delete_all_osc_layouts">すべてのカスタムレイアウトを削除します。内蔵のデフォルトレイアウトは残ります。</string>
+    <string name="dialog_title_delete_all_osc_layouts">すべてのレイアウトを削除しますか？</string>
+    <string name="dialog_text_delete_all_osc_layouts">すべてのカスタムオンスクリーンコントローラレイアウトを削除します。内蔵のデフォルトレイアウトは残ります。</string>
+    <string name="dialog_button_delete_all_osc_layouts">すべて削除</string>
+    <string name="toast_delete_all_osc_layouts">すべてのカスタムオンスクリーンコントローラレイアウトを削除しました</string>
+    <string name="osc_layout_default">デフォルト</string>
+    <string name="title_osc_layout">オンスクリーンコントローラレイアウト</string>
+    <string name="title_manage_gamepad_layouts">オンスクリーンコントローラレイアウトの管理</string>
+    <string name="summary_manage_gamepad_layouts">名前付きレイアウトの追加、名前変更、削除</string>
+    <string name="osc_layout_add">新しいレイアウトを追加</string>
+    <string name="osc_layout_name">レイアウト名</string>
+    <string name="osc_layout_rename">名前を変更</string>
+    <string name="osc_layout_delete">削除</string>
+    <string name="osc_layout_delete_confirm">レイアウト「%s」を削除しますか？</string>
+    <string name="osc_layout_default_fixed">デフォルトレイアウトは名前変更や削除ができません。</string>
+    <string name="osc_layout_import_title">オンスクリーンコントローラレイアウトをインポート</string>
+    <string name="osc_layout_import_new">新しいレイアウトとして追加</string>
+    <string name="osc_layout_import_overwrite">レイアウトを上書き</string>
+    <string name="osc_layout_choose_overwrite">どのレイアウトを上書きしますか？</string>
+    <string name="game_menu_switch_gamepad_layout">オンスクリーンコントローラレイアウトを切り替え</string>
+    <string name="osc_layout_switched">オンスクリーンコントローラレイアウト: %s</string>
 </resources>

@@ -17,6 +17,8 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceManager;
 
+import com.bytehamster.lib.preferencesearch.SearchPreferenceResult;
+import com.bytehamster.lib.preferencesearch.SearchPreferenceResultListener;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;
@@ -28,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public class EditProfileActivity extends AppCompatActivity {
+public class EditProfileActivity extends AppCompatActivity implements SearchPreferenceResultListener {
     private String profileUuid;
     private SettingsProfile currentProfile;
     private InMemorySharedPreferences inMemoryPrefs;
@@ -107,6 +109,12 @@ public class EditProfileActivity extends AppCompatActivity {
         }
 
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onSearchResultClicked(SearchPreferenceResult result) {
+        result.closeSearchPage(this);
+        prefsFragment.showSearchResult(result);
     }
 
     void reloadSettings() {
@@ -292,6 +300,12 @@ public class EditProfileActivity extends AppCompatActivity {
             _pref = findPreference("import_special_button_file");
             if (_pref != null) {
                 _pref.setVisible(false);
+            }
+            for (String key : new String[]{"import_gamepad_file", "export_gamepad_file", "manage_gamepad_layouts", "category_backup_restore"}) {
+                _pref = findPreference(key);
+                if (_pref != null) {
+                    _pref.setVisible(false);
+                }
             }
             _pref = findPreference("option_help_custom_keys");
             if (_pref != null) {
