@@ -2887,16 +2887,48 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         // Handle trackpad two finger swipes when pointer is not captured by synthesizing a trackpad movement
                         // Android emulates trackpad  two finger swipes as one finger swipe on the screen
                         int eventAction = event.getActionMasked();
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && event.getClassification() == MotionEvent.CLASSIFICATION_TWO_FINGER_SWIPE) {
-                            if (!pointerSwiping) {
-                                pointerSwiping = true;
-                                handleTouchInput(event, trackpadContextMap, false, prefConfig.trackpadSwapAxis, MotionEvent.ACTION_POINTER_DOWN, 1, 2);
-                            }
-                            return handleTouchInput(event, trackpadContextMap, false, prefConfig.trackpadSwapAxis, MotionEvent.ACTION_MOVE, 1, 2);
-                        } else if (pointerSwiping && eventAction == MotionEvent.ACTION_UP) {
+                        // Fix (moonlight-android#624): the lift-off ACTION_UP/ACTION_CANCEL of a touchpad
+                        // two-finger swipe can still carry CLASSIFICATION_TWO_FINGER_SWIPE, so check for
+                        // gesture end before the swipe branch, or pointerSwiping never resets and the next
+                        // touch produces a huge reverse scroll from the stale last position.
+                        if (pointerSwiping && (eventAction == MotionEvent.ACTION_UP || eventAction == MotionEvent.ACTION_CANCEL)) {
                             pointerSwiping = false;
                             synthClickPending = false;
-                            handleTouchInput(event, trackpadContextMap, false, prefConfig.trackpadSwapAxis, MotionEvent.ACTION_POINTER_UP, 1, 2);
+                            pendingDrag = false;
+                            releaseSyntheticDrag();
+                            handleTouchInput(event, trackpadContextMap, false, prefConfig.trackpadSwapAxis,
+                                    eventAction == MotionEvent.ACTION_CANCEL ? MotionEvent.ACTION_CANCEL : MotionEvent.ACTION_POINTER_UP, 1, 2);
+                            return true;
+                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                                && event.getClassification() == MotionEvent.CLASSIFICATION_TWO_FINGER_SWIPE
+                                && (eventAction == MotionEvent.ACTION_DOWN || eventAction == MotionEvent.ACTION_MOVE)) {
+                            // Only real DOWN/MOVE events carry the swipe's synthetic finger position.
+                            // Samsung also tags HOVER_ENTER/EXIT with the swipe classification, but those
+                            // report the cursor position (~56px away), which produced a phantom
+                            // 2-3 notch scroll at the start of every gesture.
+                            if (!pointerSwiping || eventAction == MotionEvent.ACTION_DOWN) {
+                                pointerSwiping = true;
+                                // A swipe is not a press-and-hold: never let it turn into a synthetic drag
+                                synthClickPending = false;
+                                pendingDrag = false;
+                                // (Re-)anchor the trackpad context at the finger-down position
+                                return handleTouchInput(event, trackpadContextMap, false, prefConfig.trackpadSwapAxis, MotionEvent.ACTION_POINTER_DOWN, 1, 2);
+                            }
+                            return handleTouchInput(event, trackpadContextMap, false, prefConfig.trackpadSwapAxis, MotionEvent.ACTION_MOVE, 1, 2);
+                        } else if (pointerSwiping && eventAction == MotionEvent.ACTION_HOVER_MOVE
+                                && (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                                    || event.getClassification() != MotionEvent.CLASSIFICATION_TWO_FINGER_SWIPE)) {
+                            // Samsung sometimes ends a swipe without an ACTION_UP. A plain cursor move proves
+                            // the fingers are up: end the swipe (no tap, no flick) and let the move through,
+                            // otherwise the host cursor stays frozen until the next click.
+                            pointerSwiping = false;
+                            handleTouchInput(event, trackpadContextMap, false, prefConfig.trackpadSwapAxis, MotionEvent.ACTION_CANCEL, 1, 2);
+                            // fall through to normal cursor handling below
+                        } else if (pointerSwiping && (eventAction == MotionEvent.ACTION_HOVER_ENTER
+                                || eventAction == MotionEvent.ACTION_HOVER_EXIT
+                                || eventAction == MotionEvent.ACTION_HOVER_MOVE)) {
+                            // Cursor-position hover noise in the middle of a swipe: ignore it entirely so it
+                            // can't arm the press-and-hold drag logic either.
                             return true;
                         }
 
@@ -2910,7 +2942,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                                 event.getEventTime() - synthTouchDownTime >= prefConfig.trackpadDragDropThreshold) {
                             if (positionDelta > 50) {
                                 pendingDrag = false;
-                            } else if (pendingDrag) {
+                            } else if (pendingDrag && !isDragging) {
                                 pendingDrag = false;
                                 isDragging = true;
                                 if (prefConfig.trackpadDragDropVibration) {
@@ -2961,16 +2993,22 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                                             conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT);
                                         }
                                     }
-                                    if (isDragging) {
-                                        isDragging = false;
-                                        conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
-                                    }
                                     pendingDrag = false;
                                     synthClickPending = false;
                                 }
+                                // Always end a synthetic drag when the finger lifts, even if a real
+                                // button event cleared synthClickPending in between (else the button sticks).
+                                releaseSyntheticDrag();
+                                return true;
+                            case MotionEvent.ACTION_CANCEL:
+                                pendingDrag = false;
+                                synthClickPending = false;
+                                releaseSyntheticDrag();
                                 return true;
                             case MotionEvent.ACTION_BUTTON_PRESS:
                             case MotionEvent.ACTION_BUTTON_RELEASE:
+                                // The touchpad is reporting a real click; don't also start a synthetic drag.
+                                pendingDrag = false;
                                 synthClickPending = false;
                             default:
                                 break;
@@ -3131,6 +3169,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         // Unknown class
         return false;
+    }
+
+    private void releaseSyntheticDrag() {
+        if (isDragging) {
+            isDragging = false;
+            conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
+        }
     }
 
     private boolean handleTouchInput(MotionEvent event, TouchContext[] inputContextMap, boolean isTouchScreen) {
