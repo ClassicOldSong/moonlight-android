@@ -21,6 +21,7 @@ import android.media.MediaCodecInfo.CodecCapabilities;
 import android.media.MediaCodecInfo.CodecProfileLevel;
 import android.media.MediaFormat;
 import android.os.Build;
+import android.util.Range;
 
 import com.limelight.LimeLog;
 import com.limelight.preferences.PreferenceConfiguration;
@@ -981,6 +982,155 @@ public class MediaCodecHelper {
         }
 
         return null;
+    }
+
+    public static final class DecoderSizeCapability {
+        public final String decoderName;
+        public final int maxWidth;
+        public final int maxHeight;
+        public final boolean sizeSupported;
+
+        public DecoderSizeCapability(String decoderName, int maxWidth, int maxHeight, boolean sizeSupported) {
+            this.decoderName = decoderName;
+            this.maxWidth = maxWidth;
+            this.maxHeight = maxHeight;
+            this.sizeSupported = sizeSupported;
+        }
+    }
+
+    static DecoderSizeCapability evaluateVideoSizeRange(
+            String decoderName,
+            Range<Integer> supportedWidths,
+            Range<Integer> supportedHeights,
+            boolean sizeSupported) {
+        if (supportedWidths == null || supportedHeights == null) {
+            return null;
+        }
+
+        // Ignore nonsensical capabilities reported by buggy OEM codecs (e.g. 64-384 width)
+        if (!supportedWidths.contains(1280) || !supportedHeights.contains(720)) {
+            return null;
+        }
+
+        return new DecoderSizeCapability(
+                decoderName,
+                supportedWidths.getUpper(),
+                supportedHeights.getUpper(),
+                sizeSupported);
+    }
+
+    public static DecoderSizeCapability evaluateVideoCapabilitiesSize(
+            String decoderName,
+            MediaCodecInfo.VideoCapabilities videoCaps,
+            int width,
+            int height) {
+        if (videoCaps == null || width <= 0 || height <= 0) {
+            return null;
+        }
+
+        return evaluateVideoSizeRange(
+                decoderName,
+                videoCaps.getSupportedWidths(),
+                videoCaps.getSupportedHeights(),
+                videoCaps.isSizeSupported(width, height));
+    }
+
+    public static DecoderSizeCapability queryDecoderSizeCapability(
+            MediaCodecInfo decoderInfo,
+            String mimeType,
+            int width,
+            int height) {
+        if (decoderInfo == null || mimeType == null || width <= 0 || height <= 0 ||
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            return null;
+        }
+
+        try {
+            CodecCapabilities caps = decoderInfo.getCapabilitiesForType(mimeType);
+            if (caps == null) {
+                return null;
+            }
+            return evaluateVideoCapabilitiesSize(decoderInfo.getName(), caps.getVideoCapabilities(), width, height);
+        } catch (Exception e) {
+            // Tolerate buggy codecs
+            return null;
+        }
+    }
+
+    public static DecoderSizeCapability selectUnsupportedResolutionLimit(List<DecoderSizeCapability> capabilities) {
+        if (capabilities == null || capabilities.isEmpty()) {
+            return null;
+        }
+
+        DecoderSizeCapability bestUnsupported = null;
+        long bestArea = -1;
+        for (DecoderSizeCapability cap : capabilities) {
+            if (cap == null || cap.sizeSupported) {
+                return null;
+            }
+            long area = (long) cap.maxWidth * (long) cap.maxHeight;
+            if (bestUnsupported == null || area > bestArea) {
+                bestUnsupported = cap;
+                bestArea = area;
+            }
+        }
+
+        return bestUnsupported;
+    }
+
+    public static DecoderSizeCapability findUnsupportedResolutionLimit(
+            PreferenceConfiguration.FormatOption videoFormat,
+            int width,
+            int height) {
+        if (width <= 0 || height <= 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            return null;
+        }
+
+        PreferenceConfiguration.FormatOption format =
+                videoFormat != null ? videoFormat : PreferenceConfiguration.FormatOption.AUTO;
+
+        MediaCodecInfo avcDecoder = findProbableSafeDecoder("video/avc", CodecProfileLevel.AVCProfileHigh);
+        if (avcDecoder == null) {
+            avcDecoder = findFirstDecoder("video/avc");
+        }
+        MediaCodecInfo hevcDecoder = findProbableSafeDecoder("video/hevc", -1);
+        MediaCodecInfo av1Decoder = findProbableSafeDecoder("video/av01", -1);
+
+        List<DecoderSizeCapability> candidates = new LinkedList<>();
+        if (format == PreferenceConfiguration.FormatOption.FORCE_H264) {
+            if (avcDecoder != null) {
+                candidates.add(queryDecoderSizeCapability(avcDecoder, "video/avc", width, height));
+            }
+        }
+        else if (format == PreferenceConfiguration.FormatOption.FORCE_HEVC) {
+            if (hevcDecoder != null) {
+                candidates.add(queryDecoderSizeCapability(hevcDecoder, "video/hevc", width, height));
+            }
+            else if (avcDecoder != null) {
+                candidates.add(queryDecoderSizeCapability(avcDecoder, "video/avc", width, height));
+            }
+        }
+        else if (format == PreferenceConfiguration.FormatOption.FORCE_AV1) {
+            if (av1Decoder != null) {
+                candidates.add(queryDecoderSizeCapability(av1Decoder, "video/av01", width, height));
+            }
+            else if (hevcDecoder != null) {
+                candidates.add(queryDecoderSizeCapability(hevcDecoder, "video/hevc", width, height));
+            }
+            else if (avcDecoder != null) {
+                candidates.add(queryDecoderSizeCapability(avcDecoder, "video/avc", width, height));
+            }
+        }
+        else {
+            if (avcDecoder != null) {
+                candidates.add(queryDecoderSizeCapability(avcDecoder, "video/avc", width, height));
+            }
+            if (hevcDecoder != null) {
+                candidates.add(queryDecoderSizeCapability(hevcDecoder, "video/hevc", width, height));
+            }
+        }
+
+        return selectUnsupportedResolutionLimit(candidates);
     }
 
     public static MediaCodecInfo findProbableSafeDecoder(String mimeType, int requiredProfile) {

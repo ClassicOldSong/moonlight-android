@@ -168,6 +168,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private RendererException initialException;
     private long initialExceptionTimestamp;
     private static final int EXCEPTION_REPORT_DELAY_MS = 3000;
+    private volatile String lastDecoderInitFailureDetail;
 
     private VideoStats activeWindowVideoStats;
     private VideoStats lastWindowVideoStats;
@@ -685,9 +686,40 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         return configured;
     }
 
+    public String getLastDecoderInitFailureDetail() {
+        return lastDecoderInitFailureDetail;
+    }
+
+    static String formatDecoderInitFailureDetail(
+            Context context,
+            String decoderName,
+            int requestedWidth,
+            int requestedHeight,
+            MediaCodecHelper.DecoderSizeCapability sizeCapability) {
+        if (context == null || decoderName == null || requestedWidth <= 0 || requestedHeight <= 0) {
+            return null;
+        }
+        if (sizeCapability != null && !sizeCapability.sizeSupported) {
+            return context.getString(
+                    R.string.video_decoder_init_failed_size_unsupported,
+                    decoderName,
+                    requestedWidth,
+                    requestedHeight,
+                    sizeCapability.maxWidth,
+                    sizeCapability.maxHeight);
+        }
+        return context.getString(
+                R.string.video_decoder_init_failed_detail,
+                decoderName,
+                requestedWidth,
+                requestedHeight);
+    }
+
     public int initializeDecoder(boolean throwOnCodecError) {
         String mimeType;
         MediaCodecInfo selectedDecoderInfo;
+
+        lastDecoderInitFailureDetail = null;
 
         if ((videoFormat & MoonBridge.VIDEO_FORMAT_MASK_H264) != 0) {
             mimeType = "video/avc";
@@ -773,6 +805,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
             if (!newFormat) {
                 // We couldn't even configure a decoder without any low latency options
+                MediaCodecHelper.DecoderSizeCapability sizeCapability =
+                        MediaCodecHelper.queryDecoderSizeCapability(selectedDecoderInfo, mimeType, initialWidth, initialHeight);
+                lastDecoderInitFailureDetail = formatDecoderInitFailureDetail(
+                        context, selectedDecoderInfo.getName(), initialWidth, initialHeight, sizeCapability);
+                if (lastDecoderInitFailureDetail != null) {
+                    LimeLog.severe(lastDecoderInitFailureDetail);
+                }
                 return -5;
             }
         }

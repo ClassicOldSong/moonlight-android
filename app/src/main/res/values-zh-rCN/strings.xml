@@ -266,6 +266,9 @@
     <string name="no_frame_received_error">您的网络连接质量不佳。请降低视频码率设置或更换更快的网络连接。</string>
     <string name="no_video_received_error">没有接收到来自主机的视频。</string>
     <string name="video_decoder_init_failed">视频解码器初始化失败。您的设备可能不支持选定的分辨率或帧数。</string>
+    <string name="video_decoder_init_failed_size_unsupported">硬件解码器 %1$s 不支持 %2$dx%3$d（设备报告的最大支持分辨率为 %4$dx%5$d）。请尝试选择更低的分辨率（如 1080p）。</string>
+    <string name="video_decoder_init_failed_detail">硬件解码器 %1$s 无法以 %2$dx%3$d 初始化。</string>
+    <string name="text_native_res_decoder_limit_warning">警告：您的设备硬件解码器（%1$s）报告的最大支持分辨率为 %2$dx%3$d，低于所选的 %4$dx%5$d。使用此分辨率串流可能会初始化失败；如遇失败，请改选更低的分辨率（如 1080p）。</string>
     <string name="nettest_text_blocked">您设备当前的网络连接拦截了 Artemis 。连接到该网络时可能无法通过互联网串流。</string>
     <string name="perf_overlay_netlatency">平均网络延迟： %1$d ms (抖动： %2$d ms)</string>
     <string name="perf_overlay_streamdetails">视频流： %1$s %2$.2f FPS</string>
