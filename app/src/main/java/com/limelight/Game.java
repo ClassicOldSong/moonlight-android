@@ -3483,6 +3483,26 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     }
 
+    static String appendVideoDecoderInitFailureDetails(
+            String dialogText,
+            boolean videoDecoderInitFailed,
+            int errorCode,
+            String genericDecoderInitMsg,
+            String decoderFailureDetail) {
+        if (!videoDecoderInitFailed || errorCode != -5) {
+            return dialogText;
+        }
+
+        StringBuilder sb = new StringBuilder(dialogText);
+        if (genericDecoderInitMsg != null && !genericDecoderInitMsg.isEmpty()) {
+            sb.append("\n\n").append(genericDecoderInitMsg);
+        }
+        if (decoderFailureDetail != null && !decoderFailureDetail.isEmpty()) {
+            sb.append("\n\n").append(decoderFailureDetail);
+        }
+        return sb.toString();
+    }
+
     @Override
     public boolean stageFailed(final String stage, final int portFlags, final int errorCode) {
         // Perform a connection test if the failure could be due to a blocked port
@@ -3508,13 +3528,24 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                     // If video initialization failed and the surface is still valid, display extra information for the user
                     Surface currentSurface = streamContainer.getSurface();
-                    if (stage.contains("video") && currentSurface != null && currentSurface.isValid()) {
+                    boolean videoDecoderInitFailed = stage.contains("video") && currentSurface != null && currentSurface.isValid();
+                    if (videoDecoderInitFailed) {
                         Toast.makeText(Game.this, getResources().getText(R.string.video_decoder_init_failed), Toast.LENGTH_LONG).show();
                     }
 
                     String dialogText = getResources().getString(R.string.conn_error_msg) + " " + stage +" (error "+errorCode+")";
 
                     switch (errorCode) {
+                        case -5: {
+                            String decoderDetail = decoderRenderer != null ? decoderRenderer.getLastDecoderInitFailureDetail() : null;
+                            dialogText = appendVideoDecoderInitFailureDetails(
+                                    dialogText,
+                                    videoDecoderInitFailed,
+                                    errorCode,
+                                    getResources().getString(R.string.video_decoder_init_failed),
+                                    decoderDetail);
+                            break;
+                        }
                         case 403: {
                             dialogText += "\n\n" + getResources().getString(R.string.error_msg_permission_denied) + " (" + getResources().getString(R.string.permission_launch_app) + ")";
                             break;

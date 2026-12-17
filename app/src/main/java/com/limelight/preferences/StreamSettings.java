@@ -691,7 +691,7 @@ public class StreamSettings extends AppCompatActivity {
                     if (isNativeRes) {
                         Dialog.displayDialog(getActivity(),
                                 getResources().getString(R.string.title_native_res_dialog),
-                                getResources().getString(R.string.text_native_res_dialog),
+                                buildNativeResolutionWarningText(valueStr),
                                 false);
                     }
 
@@ -956,6 +956,59 @@ public class StreamSettings extends AppCompatActivity {
                     }
                 });
             }
+        }
+
+        private String buildNativeResolutionWarningText(String valueStr) {
+            String baseWarning = getResources().getString(R.string.text_native_res_dialog);
+            if (valueStr == null) {
+                return baseWarning;
+            }
+
+            String[] parts = valueStr.split("x");
+            if (parts.length != 2) {
+                return baseWarning;
+            }
+
+            int width;
+            int height;
+            try {
+                width = Integer.parseInt(parts[0]);
+                height = Integer.parseInt(parts[1]);
+            } catch (NumberFormatException e) {
+                return baseWarning;
+            }
+
+            Context ctx = getContext();
+            if (ctx == null) {
+                return baseWarning;
+            }
+
+            MediaCodecHelper.initialize(ctx, GlPreferences.readPreferences(ctx).glRenderer);
+            PreferenceConfiguration currentPrefs = PreferenceConfiguration.readPreferences(ctx, getPrefs());
+            MediaCodecHelper.DecoderSizeCapability unsupportedLimit =
+                    MediaCodecHelper.findUnsupportedResolutionLimit(currentPrefs.videoFormat, width, height);
+
+            return formatNativeResolutionWarning(ctx, baseWarning, width, height, unsupportedLimit);
+        }
+
+        static String formatNativeResolutionWarning(
+                Context context,
+                String baseWarning,
+                int width,
+                int height,
+                MediaCodecHelper.DecoderSizeCapability unsupportedLimit) {
+            if (context == null || unsupportedLimit == null || unsupportedLimit.sizeSupported) {
+                return baseWarning;
+            }
+
+            String decoderWarning = context.getString(
+                    R.string.text_native_res_decoder_limit_warning,
+                    unsupportedLimit.decoderName,
+                    unsupportedLimit.maxWidth,
+                    unsupportedLimit.maxHeight,
+                    width,
+                    height);
+            return decoderWarning + "\n\n" + baseWarning;
         }
 
         private void removeEntryFromListAndSetValue(String resolutionPrefString, String entryToRemove, String nextDefault) {
