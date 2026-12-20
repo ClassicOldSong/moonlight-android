@@ -43,8 +43,12 @@
     <string name="pcview_menu_pair_pc_otp"> OTP配对 </string>
     <string name="pcview_menu_unpair_pc"> 取消配对 </string>
     <string name="pcview_menu_send_wol"> 发送 Wake-On-LAN 请求 </string>
+    <string name="pcview_menu_rename">重命名</string>
     <string name="pcview_menu_delete_pc"> 删除电脑 </string>
     <string name="pcview_menu_details"> 查看详情 </string>
+    <string name="title_rename_pc">重命名电脑</string>
+    <string name="hint_rename_pc">自定义显示名称</string>
+    <string name="button_reset">重置</string>
     <string name="pcview_menu_open_management_page">打开服务端配置</string>
     <string name="pcview_error_no_management_url">无法打开服务端配置，找不到服务端地址。</string>
     <!-- Pair messages -->

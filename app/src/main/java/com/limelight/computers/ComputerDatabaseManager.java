@@ -40,6 +40,7 @@ public class ComputerDatabaseManager {
 
     private static final String MAC_ADDRESS_COLUMN_NAME = "MacAddress";
     private static final String SERVER_CERT_COLUMN_NAME = "ServerCert";
+    private static final String CUSTOM_NAME_COLUMN_NAME = "CustomName";
 
     private SQLiteDatabase computerDb;
 
@@ -62,9 +63,11 @@ public class ComputerDatabaseManager {
     private void initializeDb(Context c) {
         // Create tables if they aren't already there
         computerDb.execSQL(String.format((Locale)null,
-                "CREATE TABLE IF NOT EXISTS %s(%s TEXT PRIMARY KEY, %s TEXT NOT NULL, %s TEXT NOT NULL, %s TEXT, %s TEXT)",
+                "CREATE TABLE IF NOT EXISTS %s(%s TEXT PRIMARY KEY, %s TEXT NOT NULL, %s TEXT NOT NULL, %s TEXT, %s TEXT, %s TEXT)",
                 COMPUTER_TABLE_NAME, COMPUTER_UUID_COLUMN_NAME, COMPUTER_NAME_COLUMN_NAME,
-                ADDRESSES_COLUMN_NAME, MAC_ADDRESS_COLUMN_NAME, SERVER_CERT_COLUMN_NAME));
+                ADDRESSES_COLUMN_NAME, MAC_ADDRESS_COLUMN_NAME, SERVER_CERT_COLUMN_NAME,
+                CUSTOM_NAME_COLUMN_NAME));
+        ensureCustomNameColumn();
 
         // Move all computers from the old DB (if any) to the new one
         List<ComputerDetails> oldComputers = LegacyDatabaseReader.migrateAllComputers(c);
@@ -107,10 +110,73 @@ public class ComputerDatabaseManager {
                 address.getString(AddressFields.ADDRESS), address.getInt(AddressFields.PORT));
     }
 
+    private void ensureCustomNameColumn() {
+        boolean hasColumn = false;
+        try (final Cursor c = computerDb.rawQuery("PRAGMA table_info(" + COMPUTER_TABLE_NAME + ")", null)) {
+            int nameIdx = c.getColumnIndex("name");
+            while (c.moveToNext()) {
+                if (nameIdx >= 0 && CUSTOM_NAME_COLUMN_NAME.equalsIgnoreCase(c.getString(nameIdx))) {
+                    hasColumn = true;
+                    break;
+                }
+            }
+        }
+        if (!hasColumn) {
+            computerDb.execSQL("ALTER TABLE " + COMPUTER_TABLE_NAME + " ADD COLUMN " + CUSTOM_NAME_COLUMN_NAME + " TEXT");
+        }
+    }
+
+    private String getExistingCustomName(String uuid) {
+        if (uuid == null || uuid.isEmpty()) {
+            return null;
+        }
+        try (final Cursor c = computerDb.query(
+                COMPUTER_TABLE_NAME, new String[]{CUSTOM_NAME_COLUMN_NAME},
+                COMPUTER_UUID_COLUMN_NAME + "=?", new String[]{uuid}, null, null, null)) {
+            if (!c.moveToFirst() || c.isNull(0)) {
+                return null;
+            }
+            String existing = c.getString(0);
+            if (existing == null || existing.trim().isEmpty()) {
+                return null;
+            }
+            return existing.trim();
+        }
+    }
+
+    public boolean updateComputerCustomName(String uuid, String customName) {
+        if (uuid == null || uuid.isEmpty()) {
+            return false;
+        }
+        String normalized = customName == null ? null : customName.trim();
+        if (normalized != null && normalized.isEmpty()) {
+            normalized = null;
+        }
+        ContentValues values = new ContentValues();
+        if (normalized == null) {
+            values.putNull(CUSTOM_NAME_COLUMN_NAME);
+        } else {
+            values.put(CUSTOM_NAME_COLUMN_NAME, normalized);
+        }
+        return computerDb.update(COMPUTER_TABLE_NAME, values, COMPUTER_UUID_COLUMN_NAME + "=?", new String[]{uuid}) > 0;
+    }
+
     public boolean updateComputer(ComputerDetails details) {
         ContentValues values = new ContentValues();
         values.put(COMPUTER_UUID_COLUMN_NAME, details.uuid);
         values.put(COMPUTER_NAME_COLUMN_NAME, details.name);
+        if (details.customName != null && !details.customName.trim().isEmpty()) {
+            values.put(CUSTOM_NAME_COLUMN_NAME, details.customName.trim());
+        } else {
+            // Preserve any existing alias in SQLite when callers pass stale details with null customName.
+            // Explicit alias clearing goes through updateComputerCustomName(uuid, null).
+            String existingAlias = getExistingCustomName(details.uuid);
+            if (existingAlias != null) {
+                values.put(CUSTOM_NAME_COLUMN_NAME, existingAlias);
+            } else {
+                values.putNull(CUSTOM_NAME_COLUMN_NAME);
+            }
+        }
 
         try {
             JSONObject addresses = new JSONObject();
@@ -175,6 +241,13 @@ public class ComputerDatabaseManager {
         }
 
         // This signifies we don't have dynamic state (like pair state)
+        int customNameIdx = c.getColumnIndex(CUSTOM_NAME_COLUMN_NAME);
+        if (customNameIdx >= 0 && !c.isNull(customNameIdx)) {
+            String rawCustom = c.getString(customNameIdx);
+            if (rawCustom != null && !rawCustom.trim().isEmpty()) {
+                details.customName = rawCustom.trim();
+            }
+        }
         details.state = ComputerDetails.State.UNKNOWN;
 
         return details;

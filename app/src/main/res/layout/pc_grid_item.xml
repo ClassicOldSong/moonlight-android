@@ -37,6 +37,22 @@
         android:layout_marginTop="10dp"
         android:layout_centerHorizontal="true"
         android:gravity="center"
+        android:singleLine="true"
+        android:ellipsize="end"
         android:textSize="18sp" >
+    </TextView>
+    <TextView
+        android:id="@+id/grid_subtext"
+        android:layout_width="125dp"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/grid_text"
+        android:layout_marginTop="2dp"
+        android:layout_centerHorizontal="true"
+        android:gravity="center"
+        android:singleLine="true"
+        android:ellipsize="middle"
+        android:textSize="11sp"
+        android:alpha="0.7"
+        android:visibility="gone" >
     </TextView>
 </RelativeLayout>
