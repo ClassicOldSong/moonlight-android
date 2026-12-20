@@ -63,6 +63,7 @@ public class ComputerDetails {
     // Persistent attributes
     public String uuid;
     public String name;
+    public String customName;
     public AddressTuple localAddress;
     public AddressTuple remoteAddress;
     public AddressTuple manualAddress;
@@ -120,9 +121,23 @@ public class ComputerDetails {
         }
     }
 
+    public String getDisplayName() {
+        if (customName != null) {
+            String trimmed = customName.trim();
+            if (!trimmed.isEmpty()) {
+                return trimmed;
+            }
+        }
+        return name != null ? name : "";
+    }
+
     public void update(ComputerDetails details) {
         this.state = details.state;
         this.name = details.name;
+        if (details.customName != null) {
+            String trimmed = details.customName.trim();
+            this.customName = trimmed.isEmpty() ? null : trimmed;
+        }
         this.uuid = details.uuid;
         this.permission = details.permission;
         if (details.activeAddress != null) {
@@ -221,7 +236,11 @@ public class ComputerDetails {
                 " - View Streams: " + ((permission & (0x02000000 | 0x01000000)) != 0) + "\n" +
                 " - Launch Apps: " + ((permission & (0x04000000 | 0x02000000 | 0x01000000)) != 0) + "\n";
 
+        String customNameLine = (customName != null && !customName.trim().isEmpty())
+                ? "Custom Name: " + customName.trim() + "\n"
+                : "";
         return "Name: " + name + "\n" +
+                customNameLine +
                 "State: " + state + "\n" +
                 "Active Address: " + activeAddress + "\n" +
                 "UUID: " + uuid + "\n" +

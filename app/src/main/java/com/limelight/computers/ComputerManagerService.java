@@ -303,6 +303,56 @@ public class ComputerManagerService extends Service {
                 }
             }
         }
+
+        public boolean renameComputer(ComputerDetails computer, String customName) {
+            if (computer == null || computer.uuid == null || computer.uuid.isEmpty()) {
+                return false;
+            }
+            if (!getLocalDatabaseReference()) {
+                return false;
+            }
+            try {
+                String normalized = customName == null ? null : customName.trim();
+                if (normalized != null && normalized.isEmpty()) {
+                    normalized = null;
+                }
+
+                PollingTuple matched = null;
+                synchronized (pollingTuples) {
+                    for (PollingTuple tuple : pollingTuples) {
+                        if (computer.uuid.equals(tuple.computer.uuid)) {
+                            matched = tuple;
+                            break;
+                        }
+                    }
+                }
+
+                boolean updated;
+                ComputerDetails notifyDetails = computer;
+                if (matched != null) {
+                    synchronized (matched.networkLock) {
+                        updated = dbManager.updateComputerCustomName(computer.uuid, normalized);
+                        if (updated) {
+                            matched.computer.customName = normalized;
+                            notifyDetails = matched.computer;
+                        }
+                    }
+                } else {
+                    updated = dbManager.updateComputerCustomName(computer.uuid, normalized);
+                    if (updated) {
+                        computer.customName = normalized;
+                    }
+                }
+
+                final ComputerManagerListener currentListener = listener;
+                if (updated && currentListener != null) {
+                    currentListener.notifyComputerUpdated(notifyDetails);
+                }
+                return updated;
+            } finally {
+                releaseLocalDatabaseReference();
+            }
+        }
     }
 
     @Override

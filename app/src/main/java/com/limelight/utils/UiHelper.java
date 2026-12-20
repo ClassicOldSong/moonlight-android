@@ -280,7 +280,7 @@ public class UiHelper {
     public static void displayDeletePcConfirmationDialog(Activity parent, ComputerDetails computer, final Runnable onYes, final Runnable onNo) {
         displayConfirmationDialog(
                 parent,
-                computer.name,
+                computer.getDisplayName(),
                 parent.getResources().getString(R.string.delete_pc_msg),
                 parent.getResources().getString(R.string.yes),
                 parent.getResources().getString(R.string.no),

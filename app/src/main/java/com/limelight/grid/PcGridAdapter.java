@@ -15,6 +15,7 @@ import com.limelight.preferences.PreferenceConfiguration;
 
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Locale;
 
 public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
 
@@ -36,11 +37,12 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
         sortList();
     }
 
-    private void sortList() {
+    public void sortList() {
         Collections.sort(itemList, new Comparator<PcView.ComputerObject>() {
             @Override
             public int compare(PcView.ComputerObject lhs, PcView.ComputerObject rhs) {
-                return lhs.details.name.toLowerCase().compareTo(rhs.details.name.toLowerCase());
+                return lhs.details.getDisplayName().toLowerCase(Locale.ROOT)
+                        .compareTo(rhs.details.getDisplayName().toLowerCase(Locale.ROOT));
             }
         });
     }
@@ -66,12 +68,23 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
             prgView.setVisibility(View.INVISIBLE);
         }
 
-        txtView.setText(obj.details.name);
+        txtView.setText(obj.details.getDisplayName());
         if (obj.details.state == ComputerDetails.State.ONLINE) {
             txtView.setAlpha(1.0f);
         }
         else {
             txtView.setAlpha(0.4f);
+        }
+
+        TextView subTxtView = parentView.findViewById(R.id.grid_subtext);
+        if (subTxtView != null) {
+            if (obj.details.state == ComputerDetails.State.ONLINE && obj.details.activeAddress != null) {
+                subTxtView.setText(obj.details.activeAddress.address);
+                subTxtView.setVisibility(View.VISIBLE);
+            } else {
+                subTxtView.setText("");
+                subTxtView.setVisibility(View.GONE);
+            }
         }
 
         if (obj.details.state == ComputerDetails.State.OFFLINE) {
