@@ -26,9 +26,50 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Sends immediate vibration commands to GameSir G8+ over BLE GATT
- * (service 00008650, write characteristic 0000865f) when the host
- * kernel lacks Linux force-feedback support.
+ * Sends immediate rumble and hardware configuration commands to a GameSir G8+
+ * controller over standard Android BLE GATT without root or Shizuku.
+ *
+ * <h3>Why this exists</h3>
+ * Some Android devices (e.g. Samsung Galaxy Tab S6 Lite, SM-P613, Android 14)
+ * ship kernels without {@code CONFIG_INPUT_FF_MEMLESS} / {@code CONFIG_SONY_FF},
+ * so {@code InputDevice.getVibrator().hasVibrator()} is always {@code false}.
+ *
+ * <h3>Dual-BT companion behavior (PS4 / Switch mode without Shizuku)</h3>
+ * When paired over BLE ({@code GameSir-G8+}) and also connected in PS4 mode
+ * ({@code Wireless Controller} over Classic BT HID), Android exposes only
+ * {@code Wireless Controller} as the gamepad {@code InputDevice} (providing
+ * gyro + analog triggers) while {@code GameSir-G8+} remains reachable over BLE
+ * GATT for rumble and hardware settings.
+ *
+ * <h3>BLE GATT Protocol (verified on GameSir G8+ Bluetooth firmware v2.12)</h3>
+ * <ul>
+ *   <li>Service UUID: {@code 00008650-0000-1000-8000-00805f9b34fb}</li>
+ *   <li>Write char (no-response): {@code 0000865f-0000-1000-8000-00805f9b34fb}</li>
+ *   <li>Notify char (fallback write): {@code 00008655-0000-1000-8000-00805f9b34fb}</li>
+ *   <li><b>Immediate rumble ({@code 0x04}, 9 bytes, no checksum):</b>
+ *       {@code [0x04, lgStr, lgDur, rgStr, rgDur, ltStr, ltDur, rtStr, rtDur]}
+ *       re-sent every 180 ms while active; send zeros to stop. Non-zero values
+ *       use a non-linear ERM curve {@code round(42 + norm^0.65 * 213)} to
+ *       overcome motor stiction on subtle effects.</li>
+ *   <li><b>Hardware config commands (checksum = 8-bit sum of bytes {@code 0..N-2}):</b>
+ *     <ul>
+ *       <li>Vibration ceiling ({@code 0x25 0x01 0x0D}, 13 bytes):
+ *           {@code [37, 1, 13, 1, lg, lt, 0, 0, rg, rt, 0, 0, sum]} where values
+ *           are {@code 0..100}% ({@code level * 25} for {@code 0/4..4/4}); stored
+ *           in flash across modes (keep at {@code 4/4} = 100% for full range).</li>
+ *       <li>Deadzones ({@code 0x07}, 6 bytes): {@code [7, type, 6, 1, val, sum]}
+ *           ({@code type 1..8}: LJS/RJS inner/outer, LT/RT front/back).</li>
+ *       <li>Trigger Quick / Hair-Trigger ({@code 0x21}, 5 bytes):
+ *           {@code [33, 1, lt(1=on,2=off), rt(1=on,2=off), sum]}.</li>
+ *       <li>Button layout ({@code 0x1E}, 3 bytes):
+ *           {@code [30, 16=Xbox / 4=Switch, sum]}.</li>
+ *       <li>Back buttons L4/R4 ({@code 0x1F}, 6 bytes):
+ *           {@code [31, 1, keyId(1=L4,2=R4), to1, to2, sum]}
+ *           (unmapped: {@code 0, 0xFF}; 1 key: {@code code, 0}; 2-key combo:
+ *           {@code code1, code2}).</li>
+ *     </ul>
+ *   </li>
+ * </ul>
  */
 public class GameSirBleRumble {
     public static final int GAMESIR_VENDOR_ID = 0x3537;
