@@ -358,6 +358,12 @@
             android:text="@string/suffix_seekbar_vibrate_fallback_strength"
             android:title="@string/title_seekbar_vibrate_fallback_strength"
             app:iconSpaceReserved="false" />
+        <Preference
+            android:key="controller_rumble_test"
+            android:title="Controller Rumble &amp; GameSir Test"
+            android:summary="Test vibration amplitude, LT/RT trigger rumble, GameSir G8+ BLE hardware settings, and live gamepad tester"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory

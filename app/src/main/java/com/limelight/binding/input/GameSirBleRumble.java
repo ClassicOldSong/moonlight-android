@@ -33,6 +33,19 @@ import java.util.UUID;
 public class GameSirBleRumble {
     public static final int GAMESIR_VENDOR_ID = 0x3537;
 
+    public static final int DEADZONE_LJS_INNER = 1;
+    public static final int DEADZONE_RJS_INNER = 2;
+    public static final int DEADZONE_LJS_OUTER = 3;
+    public static final int DEADZONE_RJS_OUTER = 4;
+    public static final int DEADZONE_LT_FRONT = 5;
+    public static final int DEADZONE_RT_FRONT = 6;
+    public static final int DEADZONE_LT_BACK = 7;
+    public static final int DEADZONE_RT_BACK = 8;
+
+    public static final byte BACK_BTN_L4 = 1;
+    public static final byte BACK_BTN_R4 = 2;
+    public static final int HID_UNMAPPED = 255;
+
     private static final UUID SERVICE_UUID =
             UUID.fromString("00008650-0000-1000-8000-00805f9b34fb");
     private static final UUID CHAR_WRITE_UUID =
@@ -195,6 +208,41 @@ public class GameSirBleRumble {
     }
 
     @SuppressLint("MissingPermission")
+    public static boolean hasPairedGameSirBleDevice(Context context) {
+        if (context == null || !hasConnectPermission(context)) {
+            return false;
+        }
+        BluetoothManager bm = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
+        if (bm == null) {
+            return false;
+        }
+        List<BluetoothDevice> connected = bm.getConnectedDevices(BluetoothProfile.GATT);
+        if (connected != null) {
+            for (BluetoothDevice d : connected) {
+                if (isGameSirBtDevice(d)) {
+                    return true;
+                }
+            }
+        }
+        BluetoothAdapter adapter = bm.getAdapter();
+        if (adapter != null) {
+            Set<BluetoothDevice> bonded = adapter.getBondedDevices();
+            if (bonded != null) {
+                for (BluetoothDevice d : bonded) {
+                    if (isGameSirBtDevice(d)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public synchronized boolean isReady() {
+        return ready && gatt != null && writeChar != null;
+    }
+
+    @SuppressLint("MissingPermission")
     public synchronized boolean connect(Context context) {
         if (context == null) {
             return false;
@@ -265,15 +313,20 @@ public class GameSirBleRumble {
         return true;
     }
 
+    private static int mapRumbleIntensity(short motor) {
+        int raw = motor & 0xFFFF;
+        if (raw == 0) {
+            return 0;
+        }
+        double norm = raw / 65535.0;
+        double curved = Math.pow(norm, 0.65);
+        int out = (int) Math.round(42.0 + curved * (255.0 - 42.0));
+        return Math.min(255, Math.max(0, out));
+    }
+
     public synchronized void rumble(short lowFreqMotor, short highFreqMotor) {
-        int left = (lowFreqMotor & 0xFFFF) >>> 8;
-        if (lowFreqMotor != 0 && left == 0) {
-            left = 1;
-        }
-        int right = (highFreqMotor & 0xFFFF) >>> 8;
-        if (highFreqMotor != 0 && right == 0) {
-            right = 1;
-        }
+        int left = mapRumbleIntensity(lowFreqMotor);
+        int right = mapRumbleIntensity(highFreqMotor);
 
         lastLeft = left;
         lastRight = right;
@@ -324,6 +377,93 @@ public class GameSirBleRumble {
                 LimeLog.warning("GameSirBleRumble: writeCharacteristic returned false");
             }
         }
+    }
+
+    @SuppressLint("MissingPermission")
+    private boolean writeGcmCommandLocked(byte[] payload, String tag) {
+        if (!ready || gatt == null || writeChar == null) {
+            if (!connecting && appContext != null) {
+                connect(appContext);
+            }
+            LimeLog.warning("GameSirBleRumble: cannot send " + tag + ", GATT not ready");
+            return false;
+        }
+        byte sum = 0;
+        for (int i = 0; i < payload.length - 1; i++) {
+            sum = (byte) (sum + payload[i]);
+        }
+        payload[payload.length - 1] = sum;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            int res = gatt.writeCharacteristic(writeChar, payload, BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE);
+            LimeLog.info("GameSirBleRumble: " + tag + " res=" + res);
+            return res == 0;
+        } else {
+            writeChar.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE);
+            writeChar.setValue(payload);
+            boolean ok = gatt.writeCharacteristic(writeChar);
+            LimeLog.info("GameSirBleRumble: " + tag + " ok=" + ok);
+            return ok;
+        }
+    }
+
+    public synchronized boolean setHardwareVibrationIntensity(int leftGripLevel, int rightGripLevel) {
+        int lg = Math.min(4, Math.max(0, leftGripLevel)) * 25;
+        int rg = Math.min(4, Math.max(0, rightGripLevel)) * 25;
+        byte[] payload = new byte[]{
+                37, 1, 13, 1,
+                (byte) lg, (byte) lg, 0, 0,
+                (byte) rg, (byte) rg, 0, 0,
+                0
+        };
+        return writeGcmCommandLocked(payload, "setHardwareVibrationIntensity lg=" + lg + "% rg=" + rg + "%");
+    }
+
+    public synchronized boolean setDeadzone(int type, int value) {
+        int clamped = Math.min(100, Math.max(0, value));
+        byte[] payload = new byte[]{
+                7, (byte) type, 6, 1, (byte) clamped, 0
+        };
+        return writeGcmCommandLocked(payload, "setDeadzone type=" + type + " val=" + clamped);
+    }
+
+    public synchronized boolean setTriggerQuickMode(boolean ltQuick, boolean rtQuick) {
+        byte[] payload = new byte[]{
+                33, 1, ltQuick ? (byte) 1 : (byte) 2, rtQuick ? (byte) 1 : (byte) 2, 0
+        };
+        return writeGcmCommandLocked(payload, "setTriggerQuickMode lt=" + ltQuick + " rt=" + rtQuick);
+    }
+
+    public synchronized boolean setKeyLayout(boolean switchLayout) {
+        byte[] payload = new byte[]{
+                30, switchLayout ? (byte) 4 : (byte) 16, 0
+        };
+        return writeGcmCommandLocked(payload, "setKeyLayout switch=" + switchLayout);
+    }
+
+    public synchronized boolean setBackButtonMapping(byte fromKeyId, int targetHidCode) {
+        if (targetHidCode == HID_UNMAPPED) {
+            return setBackButtonCombo(fromKeyId, new int[0]);
+        }
+        return setBackButtonCombo(fromKeyId, new int[]{targetHidCode});
+    }
+
+    public synchronized boolean setBackButtonCombo(byte fromKeyId, int[] targetHidCodes) {
+        byte to1 = 0;
+        byte to2 = (byte) 0xFF;
+        if (targetHidCodes != null && targetHidCodes.length == 1) {
+            to1 = (byte) (targetHidCodes[0] & 0xFF);
+            to2 = 0;
+        } else if (targetHidCodes != null && targetHidCodes.length >= 2) {
+            to1 = (byte) (targetHidCodes[0] & 0xFF);
+            to2 = (byte) (targetHidCodes[1] & 0xFF);
+        }
+        byte[] payload = new byte[]{
+                31, 1, fromKeyId, to1, to2, 0
+        };
+        return writeGcmCommandLocked(payload, "setBackButtonCombo from=" + fromKeyId
+                + " to1=0x" + Integer.toHexString(to1 & 0xFF)
+                + " to2=0x" + Integer.toHexString(to2 & 0xFF));
     }
 
     @SuppressLint("MissingPermission")

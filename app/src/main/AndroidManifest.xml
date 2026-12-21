@@ -250,6 +250,10 @@
 
         <activity android:name=".DebugInfoActivity"
             android:launchMode="singleTask"/>
+        <activity
+            android:name=".ControllerTestActivity"
+            android:resizeableActivity="true"
+            android:label="Controller &amp; GameSir G8+ Control Center" />
 
         <!-- 无障碍 实体键盘 屏蔽某些快捷键 -->
         <service

@@ -37,6 +37,24 @@ public class ShizukuHidRumble {
     private static final int MODE_NONE = 0;
     private static final int MODE_DS4 = 1;
     private static final int MODE_SWITCH = 2;
+    public static final String PREF_ENABLE_SHIZUKU_HID = "enable_shizuku_hid";
+
+    public static boolean isShizukuEnabled(Context context) {
+        if (context == null) {
+            return true;
+        }
+        return android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(PREF_ENABLE_SHIZUKU_HID, true);
+    }
+
+    public static void setShizukuEnabled(Context context, boolean enabled) {
+        if (context != null) {
+            android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                    .edit()
+                    .putBoolean(PREF_ENABLE_SHIZUKU_HID, enabled)
+                    .apply();
+        }
+    }
 
     private static final byte HID_REPORT_TYPE_OUTPUT = 2;
     private static final long KEEPALIVE_INTERVAL_MS = 200L;
@@ -238,15 +256,20 @@ public class ShizukuHidRumble {
         return true;
     }
 
+    private static int mapRumbleIntensity(short motor) {
+        int raw = motor & 0xFFFF;
+        if (raw == 0) {
+            return 0;
+        }
+        double norm = raw / 65535.0;
+        double curved = Math.pow(norm, 0.65);
+        int out = (int) Math.round(42.0 + curved * (255.0 - 42.0));
+        return Math.min(255, Math.max(0, out));
+    }
+
     public synchronized void rumble(short lowFreqMotor, short highFreqMotor) {
-        int left = (lowFreqMotor & 0xFFFF) >>> 8;
-        if (lowFreqMotor != 0 && left == 0) {
-            left = 1;
-        }
-        int right = (highFreqMotor & 0xFFFF) >>> 8;
-        if (highFreqMotor != 0 && right == 0) {
-            right = 1;
-        }
+        int left = mapRumbleIntensity(lowFreqMotor);
+        int right = mapRumbleIntensity(highFreqMotor);
 
         lastLeft = left;
         lastRight = right;

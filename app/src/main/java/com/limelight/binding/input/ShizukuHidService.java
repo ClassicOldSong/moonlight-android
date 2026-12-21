@@ -11,8 +11,6 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.util.Log;
 
-import androidx.annotation.Keep;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -23,7 +21,6 @@ import java.lang.reflect.Modifier;
  * BluetoothHidHost.setReport / sendData for DS4 and Switch Pro controllers
  * when the device kernel lacks force-feedback support.
  */
-@Keep
 public class ShizukuHidService extends IShizukuHidService.Stub {
     private static final String TAG = "ShizukuHidService";
     private static final int PROFILE_HID_HOST = 4;
@@ -33,12 +30,10 @@ public class ShizukuHidService extends IShizukuHidService.Stub {
     private Method setReportMethod;
     private Method sendDataMethod;
 
-    @Keep
     public ShizukuHidService() {
         init();
     }
 
-    @Keep
     public ShizukuHidService(Context context) {
         init();
     }

@@ -217,13 +217,19 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // between binding to CMS and onResume()
         inForeground = true;
 
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
-                    Shizuku.pingBinder() &&
-                    Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-                Shizuku.requestPermission(0);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.BLUETOOTH_CONNECT}, 1002);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                && com.limelight.binding.input.ShizukuHidRumble.isShizukuEnabled(this)
+                && !com.limelight.binding.input.GameSirBleRumble.hasPairedGameSirBleDevice(this)) {
+            try {
+                if (Shizuku.pingBinder() &&
+                        Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+                    Shizuku.requestPermission(1001);
+                }
+            } catch (Throwable ignored) {
             }
-        } catch (Throwable ignored) {
         }
 
         // Create a GLSurfaceView to fetch GLRenderer unless we have

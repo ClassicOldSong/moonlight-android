@@ -782,11 +782,19 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     }
                     gameSirBleRumble.connect(activityContext);
                 } else if (ShizukuHidRumble.isSupportedHidController(dev)) {
-                    context.useShizukuHidRumble = true;
-                    if (shizukuHidRumble == null) {
-                        shizukuHidRumble = new ShizukuHidRumble();
+                    if (GameSirBleRumble.hasPairedGameSirBleDevice(activityContext)) {
+                        context.useGameSirBleRumble = true;
+                        if (gameSirBleRumble == null) {
+                            gameSirBleRumble = new GameSirBleRumble();
+                        }
+                        gameSirBleRumble.connect(activityContext);
+                    } else if (ShizukuHidRumble.isShizukuEnabled(activityContext)) {
+                        context.useShizukuHidRumble = true;
+                        if (shizukuHidRumble == null) {
+                            shizukuHidRumble = new ShizukuHidRumble();
+                        }
+                        shizukuHidRumble.connect(activityContext, dev);
                     }
-                    shizukuHidRumble.connect(activityContext, dev);
                 }
             }
         }
@@ -817,7 +825,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 }
             }
         }
-        if (!context.hasRgbLed && ShizukuHidRumble.isDs4Controller(dev)) {
+        if (!context.hasRgbLed && ShizukuHidRumble.isDs4Controller(dev)
+                && ShizukuHidRumble.isShizukuEnabled(activityContext)
+                && !GameSirBleRumble.hasPairedGameSirBleDevice(activityContext)) {
             context.useShizukuHidLed = true;
             if (shizukuHidRumble == null) {
                 shizukuHidRumble = new ShizukuHidRumble();
@@ -2233,10 +2243,25 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     rumbleSingleVibrator(deviceContext.vibrator, deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
                 }
                 else if (deviceContext.useGameSirBleRumble && gameSirBleRumble != null) {
-                    vibrated = true;
-                    gameSirBleRumble.rumble(deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
+                    if (gameSirBleRumble.isReady() || !ShizukuHidRumble.isShizukuEnabled(activityContext)) {
+                        vibrated = true;
+                        gameSirBleRumble.rumble(deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
+                    } else {
+                        // BLE channel is not ready: fall back to Shizuku HID if enabled
+                        gameSirBleRumble.rumble(deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
+                        if (ShizukuHidRumble.isSupportedHidController(deviceContext.inputDevice)) {
+                            deviceContext.useShizukuHidRumble = true;
+                            if (shizukuHidRumble == null) {
+                                shizukuHidRumble = new ShizukuHidRumble();
+                            }
+                            shizukuHidRumble.connect(activityContext, deviceContext.inputDevice);
+                            shizukuHidRumble.rumble(deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
+                            vibrated = true;
+                        }
+                    }
                 }
-                else if (deviceContext.useShizukuHidRumble && shizukuHidRumble != null) {
+                else if (deviceContext.useShizukuHidRumble && shizukuHidRumble != null
+                        && ShizukuHidRumble.isShizukuEnabled(activityContext)) {
                     vibrated = true;
                     shizukuHidRumble.rumble(deviceContext.lowFreqMotor, deviceContext.highFreqMotor);
                 }

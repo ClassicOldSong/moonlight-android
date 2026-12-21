@@ -339,6 +339,14 @@ public class StreamSettings extends AppCompatActivity {
             AppCompatActivity activity = (AppCompatActivity) requireActivity();
             PackageManager pm = activity.getPackageManager();
 
+            Preference controllerTestPref = findPreference("controller_rumble_test");
+            if (controllerTestPref != null) {
+                controllerTestPref.setOnPreferenceClickListener(preference -> {
+                    startActivity(new Intent(requireActivity(), com.limelight.ControllerTestActivity.class));
+                    return true;
+                });
+            }
+
             // hide on-screen controls category on non touch screen devices
             if (!pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) {
                 PreferenceCategory category = findPreference("category_onscreen_controls");
