@@ -66,8 +66,15 @@ public class ControllerTestActivity extends Activity {
     private final List<Integer> r4Selection = new ArrayList<>();
 
     private TextView statusText;
+    private TextView pollRateText;
     private TextView triggerReadout;
     private GamepadVisualView gamepadVisualView;
+
+    private long lastMotionEventTimeMs = -1L;
+    private final long[] recentDeltasMs = new long[64];
+    private int deltaIndex = 0;
+    private int deltaCount = 0;
+    private long lastPollUiUpdateMs = 0L;
 
     private interface IntConsumer {
         void accept(int value);
@@ -99,6 +106,12 @@ public class ControllerTestActivity extends Activity {
         statusText.setPadding(0, dp(8), 0, dp(4));
         updateStatusText();
         root.addView(statusText);
+
+        pollRateText = new TextView(this);
+        pollRateText.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        pollRateText.setText("Polling: move a stick continuously to measure Hz / ms...");
+        pollRateText.setPadding(0, dp(4), 0, dp(8));
+        root.addView(pollRateText);
 
         Button refreshBtn = new Button(this);
         refreshBtn.setText("Refresh / Reconnect BLE");
@@ -280,6 +293,11 @@ public class ControllerTestActivity extends Activity {
         root.addView(gamepadVisualView);
 
         setContentView(scrollView);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            scrollView.requestUnbufferedDispatch(
+                    InputDevice.SOURCE_CLASS_JOYSTICK | InputDevice.SOURCE_CLASS_BUTTON);
+        }
     }
 
     private void openComboDialog(String btnName, List<Integer> selection, Button targetBtn) {
@@ -396,9 +414,7 @@ public class ControllerTestActivity extends Activity {
 
     private void initConnectedBackends() {
         boolean hasPairedBle = GameSirBleRumble.hasPairedGameSirBleDevice(this);
-        if (hasPairedBle) {
-            gameSirBleRumble.connect(this);
-        }
+        boolean isActiveGameSirBle = false;
         boolean shizukuEnabled = ShizukuHidRumble.isShizukuEnabled(this);
         for (int id : InputDevice.getDeviceIds()) {
             InputDevice dev = InputDevice.getDevice(id);
@@ -406,11 +422,15 @@ public class ControllerTestActivity extends Activity {
                 continue;
             }
             if (GameSirBleRumble.isGameSirController(dev)) {
-                gameSirBleRumble.connect(this);
+                isActiveGameSirBle = true;
+                gameSirBleRumble.connect(this, true);
             }
             if (shizukuEnabled && !hasPairedBle && ShizukuHidRumble.isSupportedHidController(dev)) {
                 shizukuHidRumble.connect(this, dev);
             }
+        }
+        if (hasPairedBle && !isActiveGameSirBle) {
+            gameSirBleRumble.connect(this, false);
         }
         if (statusText != null) {
             updateStatusText();
@@ -422,7 +442,7 @@ public class ControllerTestActivity extends Activity {
         boolean hasBtPerm = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
                 checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
         sb.append("Nearby Devices (BT) Permission: ").append(hasBtPerm ? "Granted" : "MISSING").append("\n");
-        sb.append("GameSir BLE GATT: ").append(gameSirBleRumble.isReady() ? "Connected" : "Not connected").append("\n");
+        sb.append("GameSir BLE GATT: ").append(gameSirBleRumble.getLinkSummary()).append("\n");
         sb.append("Detected controllers:\n");
         boolean any = false;
         for (int id : InputDevice.getDeviceIds()) {
@@ -494,9 +514,50 @@ public class ControllerTestActivity extends Activity {
         return super.dispatchKeyEvent(event);
     }
 
+    private void recordMotionSample(long eventTimeMs) {
+        if (lastMotionEventTimeMs > 0L) {
+            long delta = eventTimeMs - lastMotionEventTimeMs;
+            if (delta > 0L && delta < 250L) {
+                recentDeltasMs[deltaIndex] = delta;
+                deltaIndex = (deltaIndex + 1) % recentDeltasMs.length;
+                if (deltaCount < recentDeltasMs.length) {
+                    deltaCount++;
+                }
+            } else if (delta >= 250L) {
+                deltaCount = 0;
+                deltaIndex = 0;
+            }
+        }
+        lastMotionEventTimeMs = eventTimeMs;
+
+        if (pollRateText != null && deltaCount >= 5 && (eventTimeMs - lastPollUiUpdateMs) >= 120L) {
+            lastPollUiUpdateMs = eventTimeMs;
+            long sum = 0L;
+            long min = Long.MAX_VALUE;
+            long max = 0L;
+            for (int i = 0; i < deltaCount; i++) {
+                long d = recentDeltasMs[i];
+                sum += d;
+                if (d < min) min = d;
+                if (d > max) max = d;
+            }
+            double avg = (double) sum / deltaCount;
+            double hz = avg > 0.0 ? (1000.0 / avg) : 0.0;
+            pollRateText.setText(String.format(java.util.Locale.US,
+                    "Polling: %.0f Hz  |  Avg: %.1f ms  |  Min: %d ms  |  Max: %d ms",
+                    hz, avg, min, max));
+        }
+    }
+
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
         if ((event.getSource() & InputDevice.SOURCE_JOYSTICK) != 0) {
+            int hist = event.getHistorySize();
+            for (int i = 0; i < hist; i++) {
+                recordMotionSample(event.getHistoricalEventTime(i));
+            }
+            recordMotionSample(event.getEventTime());
+
             float lx = event.getAxisValue(MotionEvent.AXIS_X);
             float ly = event.getAxisValue(MotionEvent.AXIS_Y);
             float rx = event.getAxisValue(MotionEvent.AXIS_Z);

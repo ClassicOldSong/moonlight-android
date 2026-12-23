@@ -7,7 +7,6 @@ import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothGattCallback;
 import android.bluetooth.BluetoothGattCharacteristic;
-import android.bluetooth.BluetoothGattDescriptor;
 import android.bluetooth.BluetoothGattService;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothProfile;
@@ -15,7 +14,8 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
-import android.os.Looper;
+import android.os.HandlerThread;
+import android.os.SystemClock;
 import android.view.InputDevice;
 
 import com.limelight.LimeLog;
@@ -34,23 +34,32 @@ import java.util.UUID;
  * ship kernels without {@code CONFIG_INPUT_FF_MEMLESS} / {@code CONFIG_SONY_FF},
  * so {@code InputDevice.getVibrator().hasVibrator()} is always {@code false}.
  *
- * <h3>Dual-BT companion behavior (PS4 / Switch mode without Shizuku)</h3>
- * When paired over BLE ({@code GameSir-G8+}) and also connected in PS4 mode
- * ({@code Wireless Controller} over Classic BT HID), Android exposes only
- * {@code Wireless Controller} as the gamepad {@code InputDevice} (providing
- * gyro + analog triggers) while {@code GameSir-G8+} remains reachable over BLE
- * GATT for rumble and hardware settings.
+ * <h3>Dual-BT companion behavior &amp; Bluetooth latency (verified on firmware v2.12)</h3>
+ * <ul>
+ *   <li><b>PS4 mode ({@code Wireless Controller}, Classic BT BR/EDR HID — recommended):</b>
+ *       Polls at ~150–155 Hz (avg 7–8 ms, min 4 ms) over Classic BT HID while
+ *       {@code GameSir-G8+} remains reachable over BLE GATT as a companion channel
+ *       for zero-Shizuku rumble and hardware settings. Companion mode intentionally
+ *       avoids {@code CONNECTION_PRIORITY_HIGH} on BLE so Classic BT HID keeps radio priority.</li>
+ *   <li><b>Android mode ({@code GameSir-G8+}, BLE HOGP):</b>
+ *       Requests {@code CONNECTION_PRIORITY_HIGH} to reduce Android's default 45–48.75 ms
+ *       BLE interval, though GameSir G8+ firmware v2.12 overrides the LE connection interval
+ *       back to 18.75 ms ({@code interval=15}, ~27 Hz / 37 ms HOGP reporting) even when
+ *       7.5 ms is requested via {@code BLUETOOTH_PRIVILEGED}. PS4 mode is ~5.5x faster.</li>
+ * </ul>
  *
  * <h3>BLE GATT Protocol (verified on GameSir G8+ Bluetooth firmware v2.12)</h3>
  * <ul>
  *   <li>Service UUID: {@code 00008650-0000-1000-8000-00805f9b34fb}</li>
  *   <li>Write char (no-response): {@code 0000865f-0000-1000-8000-00805f9b34fb}</li>
- *   <li>Notify char (fallback write): {@code 00008655-0000-1000-8000-00805f9b34fb}</li>
+ *   <li>Notify char (fallback write): {@code 00008655-0000-1000-8000-00805f9b34fb}
+ *       (CCCD notifications are intentionally not enabled to avoid unused BLE traffic)</li>
  *   <li><b>Immediate rumble ({@code 0x04}, 9 bytes, no checksum):</b>
  *       {@code [0x04, lgStr, lgDur, rgStr, rgDur, ltStr, ltDur, rtStr, rtDur]}
- *       re-sent every 180 ms while active; send zeros to stop. Non-zero values
- *       use a non-linear ERM curve {@code round(42 + norm^0.65 * 213)} to
- *       overcome motor stiction on subtle effects.</li>
+ *       dispatched asynchronously on a background {@code HandlerThread} with
+ *       deduplication, ~30 Hz coalescing (to avoid saturating the BLE L2CAP window),
+ *       immediate zero-stop, and 180 ms keepalive while active. Non-zero values use a
+ *       non-linear ERM curve {@code round(42 + norm^0.65 * 213)} to overcome stiction.</li>
  *   <li><b>Hardware config commands (checksum = 8-bit sum of bytes {@code 0..N-2}):</b>
  *     <ul>
  *       <li>Vibration ceiling ({@code 0x25 0x01 0x0D}, 13 bytes):
@@ -93,29 +102,79 @@ public class GameSirBleRumble {
             UUID.fromString("0000865f-0000-1000-8000-00805f9b34fb");
     private static final UUID CHAR_NOTIFY_UUID =
             UUID.fromString("00008655-0000-1000-8000-00805f9b34fb");
-    private static final UUID CCCD_UUID =
-            UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
 
     private static final long KEEPALIVE_INTERVAL_MS = 180L;
+    private static final long MIN_RUMBLE_WRITE_INTERVAL_MS = 33L;
 
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    private HandlerThread workerThread;
+    private Handler workerHandler;
     private Context appContext;
     private BluetoothGatt gatt;
     private BluetoothGattCharacteristic writeChar;
     private boolean connecting = false;
     private boolean ready = false;
-    private int lastLeft = 0;
-    private int lastRight = 0;
+    private boolean lowLatencyInput = false;
+
+    private int targetLeft = 0;
+    private int targetRight = 0;
+    private int lastSentLeft = 0;
+    private int lastSentRight = 0;
+    private boolean rumbleActive = false;
+    private boolean pendingFlush = false;
+    private long lastWriteUptimeMs = 0L;
+
+    private volatile int negotiatedIntervalUnits = -1;
+    private volatile int negotiatedLatency = -1;
+    private volatile int txPhy = -1;
+    private volatile int rxPhy = -1;
+
+    private final Runnable flushRumbleRunnable = new Runnable() {
+        @Override
+        public void run() {
+            synchronized (GameSirBleRumble.this) {
+                pendingFlush = false;
+                if (!ready) {
+                    return;
+                }
+                if (targetLeft == 0 && targetRight == 0) {
+                    sendPacketLocked(0, 0, 0, 0);
+                    lastSentLeft = 0;
+                    lastSentRight = 0;
+                    rumbleActive = false;
+                    removeCallbackLocked(keepaliveRunnable);
+                } else {
+                    sendPacketLocked(targetLeft, 1, targetRight, 1);
+                    lastSentLeft = targetLeft;
+                    lastSentRight = targetRight;
+                    rumbleActive = true;
+                    scheduleKeepaliveLocked();
+                }
+            }
+        }
+    };
 
     private final Runnable keepaliveRunnable = new Runnable() {
         @Override
         public void run() {
             synchronized (GameSirBleRumble.this) {
-                if (!ready || (lastLeft == 0 && lastRight == 0)) {
+                if (!ready || (targetLeft == 0 && targetRight == 0)) {
                     return;
                 }
-                sendPacketLocked(lastLeft, 1, lastRight, 1);
-                handler.postDelayed(this, KEEPALIVE_INTERVAL_MS);
+                sendPacketLocked(targetLeft, 1, targetRight, 1);
+                lastSentLeft = targetLeft;
+                lastSentRight = targetRight;
+                scheduleKeepaliveLocked();
+            }
+        }
+    };
+
+    private final Runnable boostLinkRunnable = new Runnable() {
+        @Override
+        public void run() {
+            synchronized (GameSirBleRumble.this) {
+                if (gatt != null && ready) {
+                    applyLinkParamsLocked(gatt);
+                }
             }
         }
     };
@@ -129,7 +188,8 @@ public class GameSirBleRumble {
                     return;
                 }
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
-                    LimeLog.info("GameSirBleRumble: GATT connected, discovering services");
+                    LimeLog.info("GameSirBleRumble: GATT connected (lowLatency=" + lowLatencyInput + "), discovering services");
+                    applyLinkParamsLocked(g);
                     if (!g.discoverServices()) {
                         LimeLog.warning("GameSirBleRumble: discoverServices returned false");
                         disconnectLocked();
@@ -175,29 +235,137 @@ public class GameSirBleRumble {
                 writeChar = ch;
                 ready = true;
                 LimeLog.info("GameSirBleRumble: ready on " + g.getDevice().getAddress()
-                        + " char=" + ch.getUuid());
+                        + " char=" + ch.getUuid() + " lowLatency=" + lowLatencyInput);
 
-                if (lastLeft > 0 || lastRight > 0) {
-                    sendPacketLocked(lastLeft, 1, lastRight, 1);
-                    handler.postDelayed(keepaliveRunnable, KEEPALIVE_INTERVAL_MS);
+                applyLinkParamsLocked(g);
+                if (workerHandler != null) {
+                    workerHandler.removeCallbacks(boostLinkRunnable);
+                    workerHandler.postDelayed(boostLinkRunnable, 200L);
                 }
 
-                BluetoothGattCharacteristic notifyCh = service.getCharacteristic(CHAR_NOTIFY_UUID);
-                if (notifyCh != null) {
-                    g.setCharacteristicNotification(notifyCh, true);
-                    BluetoothGattDescriptor cccd = notifyCh.getDescriptor(CCCD_UUID);
-                    if (cccd != null) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            g.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
-                        } else {
-                            cccd.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
-                            g.writeDescriptor(cccd);
-                        }
-                    }
+                if (targetLeft > 0 || targetRight > 0) {
+                    postFlushNowLocked();
                 }
             }
         }
+
+        @Override
+        public void onPhyUpdate(BluetoothGatt g, int tx, int rx, int status) {
+            if (g != gatt) {
+                return;
+            }
+            if (status == BluetoothGatt.GATT_SUCCESS) {
+                txPhy = tx;
+                rxPhy = rx;
+            }
+        }
+
+        @Override
+        public void onPhyRead(BluetoothGatt g, int tx, int rx, int status) {
+            if (g != gatt) {
+                return;
+            }
+            if (status == BluetoothGatt.GATT_SUCCESS) {
+                txPhy = tx;
+                rxPhy = rx;
+            }
+        }
+
+        // Hidden Android BluetoothGattCallback method invoked at runtime on Android 8+
+        @SuppressWarnings("unused")
+        public void onConnectionUpdated(BluetoothGatt g, int interval, int latency, int timeout, int status) {
+            if (g != gatt) {
+                return;
+            }
+            if (status == BluetoothGatt.GATT_SUCCESS) {
+                negotiatedIntervalUnits = interval;
+                negotiatedLatency = latency;
+            }
+            LimeLog.info(String.format(Locale.US,
+                    "GameSirBleRumble: onConnectionUpdated interval=%.2fms latency=%d timeout=%dms status=%d",
+                    interval * 1.25f, latency, timeout * 10, status));
+        }
     };
+
+    private static String phyName(int phy) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (phy == BluetoothDevice.PHY_LE_2M) return "2M";
+            if (phy == BluetoothDevice.PHY_LE_1M) return "1M";
+            if (phy == BluetoothDevice.PHY_LE_CODED) return "Coded";
+        }
+        return String.valueOf(phy);
+    }
+
+    private void ensureWorkerLocked() {
+        if (workerThread == null) {
+            workerThread = new HandlerThread("GameSirBleRumble");
+            workerThread.start();
+            workerHandler = new Handler(workerThread.getLooper());
+        }
+    }
+
+    private void removeCallbackLocked(Runnable r) {
+        if (workerHandler != null) {
+            workerHandler.removeCallbacks(r);
+        }
+    }
+
+    private void scheduleKeepaliveLocked() {
+        if (workerHandler != null) {
+            workerHandler.removeCallbacks(keepaliveRunnable);
+            workerHandler.postDelayed(keepaliveRunnable, KEEPALIVE_INTERVAL_MS);
+        }
+    }
+
+    private void postFlushNowLocked() {
+        ensureWorkerLocked();
+        workerHandler.removeCallbacks(flushRumbleRunnable);
+        pendingFlush = true;
+        workerHandler.post(flushRumbleRunnable);
+    }
+
+    @SuppressLint("MissingPermission")
+    private void applyLinkParamsLocked(BluetoothGatt g) {
+        if (g == null) {
+            return;
+        }
+        if (lowLatencyInput) {
+            try {
+                boolean prioOk = g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH);
+                LimeLog.info("GameSirBleRumble: requestConnectionPriority(HIGH)=" + prioOk);
+            } catch (Throwable t) {
+                LimeLog.warning("GameSirBleRumble: requestConnectionPriority failed: " + t.getMessage());
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                g.setPreferredPhy(
+                        BluetoothDevice.PHY_LE_2M_MASK,
+                        BluetoothDevice.PHY_LE_2M_MASK,
+                        BluetoothDevice.PHY_OPTION_NO_PREFERRED);
+                g.readPhy();
+            } catch (Throwable t) {
+                LimeLog.warning("GameSirBleRumble: setPreferredPhy(2M) failed: " + t.getMessage());
+            }
+        }
+    }
+
+    public String getLinkSummary() {
+        if (!isReady()) {
+            return "Not connected";
+        }
+        StringBuilder sb = new StringBuilder("Connected");
+        sb.append(lowLatencyInput ? " [High-Priority]" : " [Companion]");
+        if (negotiatedIntervalUnits > 0) {
+            float ms = negotiatedIntervalUnits * 1.25f;
+            float hz = 1000f / ms;
+            sb.append(String.format(Locale.US, " | Interval: %.2f ms (%.0f Hz, lat=%d)", ms, hz, Math.max(0, negotiatedLatency)));
+        }
+        if (txPhy > 0 || rxPhy > 0) {
+            sb.append(" | PHY: ").append(phyName(txPhy)).append("/").append(phyName(rxPhy));
+        }
+        return sb.toString();
+    }
 
     public static boolean isGameSirController(InputDevice dev) {
         if (dev == null) {
@@ -283,14 +451,28 @@ public class GameSirBleRumble {
         return ready && gatt != null && writeChar != null;
     }
 
-    @SuppressLint("MissingPermission")
     public synchronized boolean connect(Context context) {
+        return connect(context, true);
+    }
+
+    @SuppressLint("MissingPermission")
+    public synchronized boolean connect(Context context, boolean lowLatencyInput) {
         if (context == null) {
             return false;
         }
         this.appContext = context.getApplicationContext();
+        boolean upgradedPriority = lowLatencyInput && !this.lowLatencyInput;
+        if (lowLatencyInput) {
+            this.lowLatencyInput = true;
+        }
 
-        if (ready || connecting) {
+        if (ready) {
+            if (upgradedPriority && gatt != null) {
+                applyLinkParamsLocked(gatt);
+            }
+            return true;
+        }
+        if (connecting) {
             return true;
         }
         if (!hasConnectPermission(appContext)) {
@@ -343,9 +525,21 @@ public class GameSirBleRumble {
             return false;
         }
 
+        ensureWorkerLocked();
         connecting = true;
-        LimeLog.info("GameSirBleRumble: connecting GATT LE to " + target.getAddress());
-        gatt = target.connectGatt(appContext, false, gattCallback, BluetoothDevice.TRANSPORT_LE);
+        LimeLog.info("GameSirBleRumble: connecting GATT LE to " + target.getAddress()
+                + " (lowLatency=" + this.lowLatencyInput + ")");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            gatt = target.connectGatt(
+                    appContext,
+                    false,
+                    gattCallback,
+                    BluetoothDevice.TRANSPORT_LE,
+                    BluetoothDevice.PHY_LE_2M_MASK | BluetoothDevice.PHY_LE_1M_MASK,
+                    workerHandler);
+        } else {
+            gatt = target.connectGatt(appContext, false, gattCallback, BluetoothDevice.TRANSPORT_LE);
+        }
         if (gatt == null) {
             connecting = false;
             LimeLog.warning("GameSirBleRumble: connectGatt returned null");
@@ -369,22 +563,38 @@ public class GameSirBleRumble {
         int left = mapRumbleIntensity(lowFreqMotor);
         int right = mapRumbleIntensity(highFreqMotor);
 
-        lastLeft = left;
-        lastRight = right;
-        handler.removeCallbacks(keepaliveRunnable);
+        boolean wantActive = (left > 0 || right > 0);
+        if (left == targetLeft && right == targetRight && wantActive == rumbleActive) {
+            return;
+        }
+
+        targetLeft = left;
+        targetRight = right;
 
         if (!ready) {
             if (!connecting && appContext != null) {
-                connect(appContext);
+                connect(appContext, lowLatencyInput);
             }
             return;
         }
 
-        if (left == 0 && right == 0) {
-            sendPacketLocked(0, 0, 0, 0);
-        } else {
-            sendPacketLocked(left, 1, right, 1);
-            handler.postDelayed(keepaliveRunnable, KEEPALIVE_INTERVAL_MS);
+        ensureWorkerLocked();
+
+        if (!wantActive) {
+            workerHandler.removeCallbacks(keepaliveRunnable);
+            postFlushNowLocked();
+            return;
+        }
+
+        if (left == lastSentLeft && right == lastSentRight && rumbleActive) {
+            return;
+        }
+        long elapsed = SystemClock.uptimeMillis() - lastWriteUptimeMs;
+        if (elapsed >= MIN_RUMBLE_WRITE_INTERVAL_MS) {
+            postFlushNowLocked();
+        } else if (!pendingFlush) {
+            pendingFlush = true;
+            workerHandler.postDelayed(flushRumbleRunnable, MIN_RUMBLE_WRITE_INTERVAL_MS - elapsed);
         }
     }
 
@@ -401,20 +611,17 @@ public class GameSirBleRumble {
                 (byte) rightDuration,
                 0, 0, 0, 0
         };
+        lastWriteUptimeMs = SystemClock.uptimeMillis();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             int res = gatt.writeCharacteristic(writeChar, payload, BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE);
-            if (leftStrength > 0 || rightStrength > 0) {
-                LimeLog.info("GameSirBleRumble: sent rumble L=" + leftStrength + " R=" + rightStrength + " res=" + res);
-            } else if (res != 0) {
+            if (res != 0) {
                 LimeLog.warning("GameSirBleRumble: writeCharacteristic returned " + res);
             }
         } else {
             writeChar.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE);
             writeChar.setValue(payload);
             boolean ok = gatt.writeCharacteristic(writeChar);
-            if (leftStrength > 0 || rightStrength > 0) {
-                LimeLog.info("GameSirBleRumble: sent rumble L=" + leftStrength + " R=" + rightStrength + " res=" + ok);
-            } else if (!ok) {
+            if (!ok) {
                 LimeLog.warning("GameSirBleRumble: writeCharacteristic returned false");
             }
         }
@@ -424,7 +631,7 @@ public class GameSirBleRumble {
     private boolean writeGcmCommandLocked(byte[] payload, String tag) {
         if (!ready || gatt == null || writeChar == null) {
             if (!connecting && appContext != null) {
-                connect(appContext);
+                connect(appContext, lowLatencyInput);
             }
             LimeLog.warning("GameSirBleRumble: cannot send " + tag + ", GATT not ready");
             return false;
@@ -509,10 +716,18 @@ public class GameSirBleRumble {
 
     @SuppressLint("MissingPermission")
     private void disconnectLocked() {
-        handler.removeCallbacks(keepaliveRunnable);
+        removeCallbackLocked(keepaliveRunnable);
+        removeCallbackLocked(flushRumbleRunnable);
+        removeCallbackLocked(boostLinkRunnable);
         connecting = false;
         ready = false;
+        rumbleActive = false;
+        pendingFlush = false;
         writeChar = null;
+        negotiatedIntervalUnits = -1;
+        negotiatedLatency = -1;
+        txPhy = -1;
+        rxPhy = -1;
         if (gatt != null) {
             try {
                 gatt.disconnect();
@@ -524,12 +739,22 @@ public class GameSirBleRumble {
     }
 
     public synchronized void close() {
-        lastLeft = 0;
-        lastRight = 0;
-        handler.removeCallbacks(keepaliveRunnable);
+        targetLeft = 0;
+        targetRight = 0;
+        lastSentLeft = 0;
+        lastSentRight = 0;
+        removeCallbackLocked(keepaliveRunnable);
+        removeCallbackLocked(flushRumbleRunnable);
+        removeCallbackLocked(boostLinkRunnable);
         if (ready) {
             sendPacketLocked(0, 0, 0, 0);
         }
         disconnectLocked();
+        lowLatencyInput = false;
+        if (workerThread != null) {
+            workerThread.quitSafely();
+            workerThread = null;
+            workerHandler = null;
+        }
     }
 }

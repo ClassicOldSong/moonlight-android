@@ -780,14 +780,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     if (gameSirBleRumble == null) {
                         gameSirBleRumble = new GameSirBleRumble();
                     }
-                    gameSirBleRumble.connect(activityContext);
+                    gameSirBleRumble.connect(activityContext, true);
                 } else if (ShizukuHidRumble.isSupportedHidController(dev)) {
                     if (GameSirBleRumble.hasPairedGameSirBleDevice(activityContext)) {
                         context.useGameSirBleRumble = true;
                         if (gameSirBleRumble == null) {
                             gameSirBleRumble = new GameSirBleRumble();
                         }
-                        gameSirBleRumble.connect(activityContext);
+                        gameSirBleRumble.connect(activityContext, false);
                     } else if (ShizukuHidRumble.isShizukuEnabled(activityContext)) {
                         context.useShizukuHidRumble = true;
                         if (shizukuHidRumble == null) {
