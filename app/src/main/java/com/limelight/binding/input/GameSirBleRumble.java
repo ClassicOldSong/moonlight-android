@@ -290,7 +290,13 @@ public class GameSirBleRumble {
                         workerHandler.removeCallbacks(readBatteryRunnable);
                         workerHandler.postDelayed(readBatteryRunnable, 600L);
                     } else if (notifyChar != null) {
-                        enableGcmNotifyLocked(g, notifyChar);
+                        workerHandler.postDelayed(() -> {
+                            synchronized (GameSirBleRumble.this) {
+                                if (gatt != null && ready && notifyChar != null && !gcmNotifyEnabled) {
+                                    enableGcmNotifyLocked(gatt, notifyChar);
+                                }
+                            }
+                        }, 600L);
                     }
                 }
 
@@ -338,11 +344,14 @@ public class GameSirBleRumble {
                 if (g != gatt || descriptor == null) {
                     return;
                 }
-                if (CCCD_UUID.equals(descriptor.getUuid()) && status == BluetoothGatt.GATT_SUCCESS) {
-                    gcmNotifyEnabled = true;
-                    if (workerHandler != null) {
-                        workerHandler.removeCallbacks(readBatteryRunnable);
-                        workerHandler.postDelayed(readBatteryRunnable, 250L);
+                if (CCCD_UUID.equals(descriptor.getUuid())) {
+                    LimeLog.info("GameSirBleRumble: CCCD write status=" + status);
+                    if (status == BluetoothGatt.GATT_SUCCESS) {
+                        gcmNotifyEnabled = true;
+                        if (workerHandler != null) {
+                            workerHandler.removeCallbacks(readBatteryRunnable);
+                            workerHandler.postDelayed(readBatteryRunnable, 250L);
+                        }
                     }
                 }
             }
@@ -539,7 +548,12 @@ public class GameSirBleRumble {
     }
 
     private void parseGcmStatusNotification(byte[] data) {
-        if (data == null || data.length < 20 || (data[0] & 0xFF) != 0xC9) {
+        if (data == null || data.length == 0) {
+            return;
+        }
+        if ((data[0] & 0xFF) != 0xC9 || data.length < 20) {
+            LimeLog.info("GameSirBleRumble: notify len=" + data.length + " hdr=0x"
+                    + Integer.toHexString(data[0] & 0xFF));
             return;
         }
         int raw = data[19] & 0xFF;
