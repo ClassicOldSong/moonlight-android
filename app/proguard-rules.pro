@@ -46,3 +46,6 @@
 # MPAndroidChart
 -keep class com.github.mikephil.charting.** { *; }
 -dontwarn com.github.mikephil.charting.**
+
+# Shizuku HID UserService
+-keep class com.limelight.binding.input.ShizukuHidService { *; }
