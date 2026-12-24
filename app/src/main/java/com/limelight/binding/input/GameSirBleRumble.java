@@ -269,7 +269,7 @@ public class GameSirBleRumble {
                 }
 
                 writeChar = ch;
-                notifyChar = service.getCharacteristic(CHAR_NOTIFY_UUID);
+                notifyChar = ch;
                 BluetoothGattService batterySvc = g.getService(BATTERY_SERVICE_UUID);
                 batteryChar = (batterySvc != null)
                         ? batterySvc.getCharacteristic(BATTERY_LEVEL_CHAR_UUID)
@@ -277,9 +277,9 @@ public class GameSirBleRumble {
                 gcmNotifyEnabled = false;
                 ready = true;
                 LimeLog.info("GameSirBleRumble: ready on " + g.getDevice().getAddress()
-                        + " char=" + ch.getUuid()
+                        + " char=" + writeChar.getUuid()
                         + " stdBattery=" + (batteryChar != null)
-                        + " gcmNotify=" + (notifyChar != null)
+                        + " gcmNotify=" + ((writeChar.getProperties() & BluetoothGattCharacteristic.PROPERTY_NOTIFY) != 0)
                         + " lowLatency=" + lowLatencyInput);
 
                 applyLinkParamsLocked(g);
@@ -289,7 +289,8 @@ public class GameSirBleRumble {
                     if (batteryChar != null) {
                         workerHandler.removeCallbacks(readBatteryRunnable);
                         workerHandler.postDelayed(readBatteryRunnable, 600L);
-                    } else if (notifyChar != null) {
+                    } else if (notifyChar != null
+                            && (notifyChar.getProperties() & BluetoothGattCharacteristic.PROPERTY_NOTIFY) != 0) {
                         workerHandler.postDelayed(() -> {
                             synchronized (GameSirBleRumble.this) {
                                 if (gatt != null && ready && notifyChar != null && !gcmNotifyEnabled) {
@@ -363,8 +364,9 @@ public class GameSirBleRumble {
             if (g != gatt || characteristic == null) {
                 return;
             }
-            if (CHAR_NOTIFY_UUID.equals(characteristic.getUuid())) {
-                parseGcmStatusNotification(characteristic.getValue());
+            UUID uuid = characteristic.getUuid();
+            if (CHAR_WRITE_UUID.equals(uuid) || CHAR_NOTIFY_UUID.equals(uuid)) {
+                parseGcmStatusNotification(g, characteristic.getValue());
             }
         }
 
@@ -373,8 +375,9 @@ public class GameSirBleRumble {
             if (g != gatt || characteristic == null) {
                 return;
             }
-            if (CHAR_NOTIFY_UUID.equals(characteristic.getUuid())) {
-                parseGcmStatusNotification(value);
+            UUID uuid = characteristic.getUuid();
+            if (CHAR_WRITE_UUID.equals(uuid) || CHAR_NOTIFY_UUID.equals(uuid)) {
+                parseGcmStatusNotification(g, value);
             }
         }
 
@@ -547,16 +550,25 @@ public class GameSirBleRumble {
         }
     }
 
-    private void parseGcmStatusNotification(byte[] data) {
+    private void parseGcmStatusNotification(BluetoothGatt g, byte[] data) {
         if (data == null || data.length == 0) {
             return;
         }
-        if ((data[0] & 0xFF) != 0xC9 || data.length < 20) {
-            LimeLog.info("GameSirBleRumble: notify len=" + data.length + " hdr=0x"
-                    + Integer.toHexString(data[0] & 0xFF));
+        int raw = -1;
+        if (data.length >= 20 && (data[0] & 0xFF) == 0xC9) {
+            raw = data[19] & 0xFF;
+        } else if (data.length == 19 && g != null && g.getDevice() != null) {
+            String devMac = g.getDevice().getAddress();
+            String pktMac = String.format(Locale.US, "%02X:%02X:%02X:%02X:%02X:%02X",
+                    data[0] & 0xFF, data[1] & 0xFF, data[2] & 0xFF,
+                    data[3] & 0xFF, data[4] & 0xFF, data[5] & 0xFF);
+            if (devMac != null && devMac.equalsIgnoreCase(pktMac)) {
+                raw = data[18] & 0xFF;
+            }
+        }
+        if (raw < 0) {
             return;
         }
-        int raw = data[19] & 0xFF;
         if (raw <= 100) {
             batteryLevelPercent = raw;
             batteryCharging = false;

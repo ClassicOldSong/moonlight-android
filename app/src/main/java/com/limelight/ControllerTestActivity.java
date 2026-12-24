@@ -118,13 +118,17 @@ public class ControllerTestActivity extends Activity {
         refreshBtn.setOnClickListener(v -> {
             if (ensureBluetoothPermission()) {
                 initConnectedBackends();
-                new Handler(Looper.getMainLooper()).postDelayed(this::updateStatusText, 1200);
+                Handler h = new Handler(Looper.getMainLooper());
+                h.postDelayed(this::updateStatusText, 1200);
+                h.postDelayed(this::updateStatusText, 2400);
             }
         });
         root.addView(refreshBtn);
 
         if (ensureBluetoothPermission()) {
-            new Handler(Looper.getMainLooper()).postDelayed(this::updateStatusText, 1200);
+            Handler h = new Handler(Looper.getMainLooper());
+            h.postDelayed(this::updateStatusText, 1200);
+            h.postDelayed(this::updateStatusText, 2400);
         }
 
         CheckBox shizukuMasterSwitch = new CheckBox(this);
