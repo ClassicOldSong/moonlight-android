@@ -1204,6 +1204,11 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     }
                 }
             }
+            else if (context.useGameSirBleRumble && gameSirBleRumble != null && gameSirBleRumble.getBatteryLevelPercent() >= 0) {
+                int pct = gameSirBleRumble.getBatteryLevelPercent();
+                currentBatteryCapacity = pct / 100.f;
+                currentBatteryStatus = (pct == 100) ? BatteryState.STATUS_FULL : BatteryState.STATUS_DISCHARGING;
+            }
             else {
                 return;
             }
@@ -3414,6 +3419,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             // We can perform basic rumble with any vibrator
             if (vibrator != null || vibratorManager != null || useGameSirBleRumble || useShizukuHidRumble) {
                 capabilities |= MoonBridge.LI_CCAP_RUMBLE;
+            }
+            if (useGameSirBleRumble) {
+                capabilities |= MoonBridge.LI_CCAP_BATTERY_STATE;
             }
 
             // Shield controllers use special APIs for rumble and battery state

@@ -102,15 +102,21 @@ public class GameSirBleRumble {
             UUID.fromString("0000865f-0000-1000-8000-00805f9b34fb");
     private static final UUID CHAR_NOTIFY_UUID =
             UUID.fromString("00008655-0000-1000-8000-00805f9b34fb");
+    private static final UUID BATTERY_SERVICE_UUID =
+            UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb");
+    private static final UUID BATTERY_LEVEL_CHAR_UUID =
+            UUID.fromString("00002a19-0000-1000-8000-00805f9b34fb");
 
     private static final long KEEPALIVE_INTERVAL_MS = 180L;
     private static final long MIN_RUMBLE_WRITE_INTERVAL_MS = 33L;
+    private static final long BATTERY_POLL_INTERVAL_MS = 60_000L;
 
     private HandlerThread workerThread;
     private Handler workerHandler;
     private Context appContext;
     private BluetoothGatt gatt;
     private BluetoothGattCharacteristic writeChar;
+    private BluetoothGattCharacteristic batteryChar;
     private boolean connecting = false;
     private boolean ready = false;
     private boolean lowLatencyInput = false;
@@ -127,6 +133,27 @@ public class GameSirBleRumble {
     private volatile int negotiatedLatency = -1;
     private volatile int txPhy = -1;
     private volatile int rxPhy = -1;
+    private volatile int batteryLevelPercent = -1;
+
+    private final Runnable readBatteryRunnable = new Runnable() {
+        @Override
+        @SuppressLint("MissingPermission")
+        public void run() {
+            synchronized (GameSirBleRumble.this) {
+                if (gatt != null && ready && batteryChar != null) {
+                    try {
+                        gatt.readCharacteristic(batteryChar);
+                    } catch (Throwable t) {
+                        LimeLog.warning("GameSirBleRumble: readCharacteristic(battery) failed: " + t.getMessage());
+                    }
+                    if (workerHandler != null) {
+                        workerHandler.removeCallbacks(this);
+                        workerHandler.postDelayed(this, BATTERY_POLL_INTERVAL_MS);
+                    }
+                }
+            }
+        }
+    };
 
     private final Runnable flushRumbleRunnable = new Runnable() {
         @Override
@@ -233,18 +260,60 @@ public class GameSirBleRumble {
                 }
 
                 writeChar = ch;
+                BluetoothGattService batterySvc = g.getService(BATTERY_SERVICE_UUID);
+                batteryChar = (batterySvc != null)
+                        ? batterySvc.getCharacteristic(BATTERY_LEVEL_CHAR_UUID)
+                        : null;
                 ready = true;
                 LimeLog.info("GameSirBleRumble: ready on " + g.getDevice().getAddress()
-                        + " char=" + ch.getUuid() + " lowLatency=" + lowLatencyInput);
+                        + " char=" + ch.getUuid()
+                        + " battery=" + (batteryChar != null)
+                        + " lowLatency=" + lowLatencyInput);
 
                 applyLinkParamsLocked(g);
                 if (workerHandler != null) {
                     workerHandler.removeCallbacks(boostLinkRunnable);
                     workerHandler.postDelayed(boostLinkRunnable, 200L);
+                    if (batteryChar != null) {
+                        workerHandler.removeCallbacks(readBatteryRunnable);
+                        workerHandler.postDelayed(readBatteryRunnable, 600L);
+                    }
                 }
 
                 if (targetLeft > 0 || targetRight > 0) {
                     postFlushNowLocked();
+                }
+            }
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void onCharacteristicRead(BluetoothGatt g, BluetoothGattCharacteristic characteristic, int status) {
+            if (g != gatt || status != BluetoothGatt.GATT_SUCCESS || characteristic == null) {
+                return;
+            }
+            if (BATTERY_LEVEL_CHAR_UUID.equals(characteristic.getUuid())) {
+                byte[] val = characteristic.getValue();
+                if (val != null && val.length >= 1) {
+                    int pct = val[0] & 0xFF;
+                    if (pct <= 100) {
+                        batteryLevelPercent = pct;
+                        LimeLog.info("GameSirBleRumble: BLE battery=" + pct + "%");
+                    }
+                }
+            }
+        }
+
+        @Override
+        public void onCharacteristicRead(BluetoothGatt g, BluetoothGattCharacteristic characteristic, byte[] value, int status) {
+            if (g != gatt || status != BluetoothGatt.GATT_SUCCESS || characteristic == null) {
+                return;
+            }
+            if (BATTERY_LEVEL_CHAR_UUID.equals(characteristic.getUuid()) && value != null && value.length >= 1) {
+                int pct = value[0] & 0xFF;
+                if (pct <= 100) {
+                    batteryLevelPercent = pct;
+                    LimeLog.info("GameSirBleRumble: BLE battery=" + pct + "%");
                 }
             }
         }
@@ -364,7 +433,14 @@ public class GameSirBleRumble {
         if (txPhy > 0 || rxPhy > 0) {
             sb.append(" | PHY: ").append(phyName(txPhy)).append("/").append(phyName(rxPhy));
         }
+        if (batteryLevelPercent >= 0) {
+            sb.append(" | Battery: ").append(batteryLevelPercent).append("%");
+        }
         return sb.toString();
+    }
+
+    public int getBatteryLevelPercent() {
+        return batteryLevelPercent;
     }
 
     public static boolean isGameSirController(InputDevice dev) {
@@ -719,11 +795,14 @@ public class GameSirBleRumble {
         removeCallbackLocked(keepaliveRunnable);
         removeCallbackLocked(flushRumbleRunnable);
         removeCallbackLocked(boostLinkRunnable);
+        removeCallbackLocked(readBatteryRunnable);
         connecting = false;
         ready = false;
         rumbleActive = false;
         pendingFlush = false;
         writeChar = null;
+        batteryChar = null;
+        batteryLevelPercent = -1;
         negotiatedIntervalUnits = -1;
         negotiatedLatency = -1;
         txPhy = -1;
@@ -746,6 +825,7 @@ public class GameSirBleRumble {
         removeCallbackLocked(keepaliveRunnable);
         removeCallbackLocked(flushRumbleRunnable);
         removeCallbackLocked(boostLinkRunnable);
+        removeCallbackLocked(readBatteryRunnable);
         if (ready) {
             sendPacketLocked(0, 0, 0, 0);
         }
