@@ -2424,7 +2424,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     /** Places the stream at the top while the keyboard is shown; otherwise uses the top-center setting. */
     private void alignStreamForKeyboard(boolean keyboardShown) {
-        int gravity = (keyboardShown || prefConfig.alignDisplayTopCenter)
+        int gravity = (keyboardShown || prefConfig.alignDisplayTopCenter || streamContainer.hasViewportHeightOverride())
                 ? (Gravity.CENTER_HORIZONTAL | Gravity.TOP)
                 : Gravity.CENTER;
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) streamContainer.getLayoutParams();
@@ -2432,6 +2432,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             params.gravity = gravity;
             streamContainer.setLayoutParams(params);
         }
+    }
+
+    /** Re-applies the stream placement for the current keyboard state. Called after the viewport is resized. */
+    public void refreshStreamAlignment() {
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(streamContainer);
+        alignStreamForKeyboard(insets != null && insets.isVisible(WindowInsetsCompat.Type.ime()));
     }
 
     @Override
