@@ -2546,21 +2546,22 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             normalizedY=normalized[1];
         }
         // For the containing background view, we must subtract the origin
-        // of the StreamView to get video-relative coordinates.
+        // of the container to get container-relative coordinates.
         if (view != streamContainer) {
-            float[] normalized = getNormalizedCoordinates(streamContainer, normalizedX, normalizedY);
-            normalizedX = normalized[0];
-            normalizedY = normalized[1];
+            normalizedX -= streamContainer.getX();
+            normalizedY -= streamContainer.getY();
         }
 
-        normalizedX = Math.max(normalizedX, 0.0f);
-        normalizedY = Math.max(normalizedY, 0.0f);
+        // Map into the video view, which pan/zoom moves and scales. Taps outside the
+        // visible picture are clamped to its edges.
+        View videoView = streamContainer.getSurfaceView();
+        float videoWidth = videoView.getWidth() * videoView.getScaleX();
+        float videoHeight = videoView.getHeight() * videoView.getScaleY();
+        normalizedX = (normalizedX - videoView.getX()) / videoWidth;
+        normalizedY = (normalizedY - videoView.getY()) / videoHeight;
 
-        normalizedX = Math.min(normalizedX, streamContainer.getWidth());
-        normalizedY = Math.min(normalizedY, streamContainer.getHeight());
-
-        normalizedX /= streamContainer.getWidth();
-        normalizedY /= streamContainer.getHeight();
+        normalizedX = Math.max(0.0f, Math.min(normalizedX, 1.0f));
+        normalizedY = Math.max(0.0f, Math.min(normalizedY, 1.0f));
 
         return new float[] { normalizedX, normalizedY };
     }
