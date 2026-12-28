@@ -109,6 +109,8 @@ import android.widget.ImageButton;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 
 import android.os.Looper;
@@ -470,6 +472,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) streamContainer.getLayoutParams();
             params.gravity = Gravity.CENTER_HORIZONTAL|Gravity.TOP;
         }
+        // While the on-screen keyboard is shown, move the stream to the top of the screen so the
+        // keyboard does not cover it. Otherwise the stream keeps the top-center setting.
+        ViewCompat.setOnApplyWindowInsetsListener(getWindow().getDecorView(), (decor, windowInsets) -> {
+            alignStreamForKeyboard(windowInsets.isVisible(WindowInsetsCompat.Type.ime()));
+            return windowInsets;
+        });
+
         // Listen for touch events on the background touch view to enable trackpad mode
         // to work on areas outside of the StreamView itself. We use a separate View
         // for this rather than just handling it at the Activity level, because that
@@ -2410,6 +2419,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         else {
             return null;
+        }
+    }
+
+    /** Places the stream at the top while the keyboard is shown; otherwise uses the top-center setting. */
+    private void alignStreamForKeyboard(boolean keyboardShown) {
+        int gravity = (keyboardShown || prefConfig.alignDisplayTopCenter)
+                ? (Gravity.CENTER_HORIZONTAL | Gravity.TOP)
+                : Gravity.CENTER;
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) streamContainer.getLayoutParams();
+        if (params.gravity != gravity) {
+            params.gravity = gravity;
+            streamContainer.setLayoutParams(params);
         }
     }
 
