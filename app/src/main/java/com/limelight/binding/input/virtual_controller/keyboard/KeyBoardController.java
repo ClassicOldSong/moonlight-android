@@ -462,6 +462,14 @@ public class KeyBoardController {
                 keyNamesList.add(obj.getString("name") + " (D-Pad)");
             }
 
+            // Add the pan/zoom toggle key (built in, not listed in keyboard.json)
+            JSONObject zoomToggle = new JSONObject();
+            zoomToggle.put("type", 5); // action type
+            zoomToggle.put("name", KeyBoardControllerConfigurationLoader.ZOOM_TOGGLE_NAME);
+            zoomToggle.put("elementId", KeyBoardControllerConfigurationLoader.ZOOM_TOGGLE_ELEMENT_ID);
+            allItemsList.add(zoomToggle);
+            keyNamesList.add(KeyBoardControllerConfigurationLoader.ZOOM_TOGGLE_NAME + " Pan/Zoom");
+
             // Load and add custom keys
             android.content.SharedPreferences preferences = context.getSharedPreferences(GameMenu.PREF_NAME, Context.MODE_PRIVATE);
             String value = preferences.getString(GameMenu.KEY_NAME, "");
@@ -562,7 +570,7 @@ public class KeyBoardController {
 
                             // Determine elementId to check for duplicates
                             String elementId;
-                            if (type == 2 || type == 3 || type == 4) { // Rocker, D-Pad, or Custom
+                            if (type == 2 || type == 3 || type == 4 || type == 5) { // Rocker, D-Pad, Custom, or Pan/Zoom
                                 elementId = obj.getString("elementId");
                             } else { // Keyboard or Mouse
                                 int code = obj.getInt("code");
@@ -580,7 +588,7 @@ public class KeyBoardController {
                             }
                             
                             // Calculate element size based on type
-                            int elementSize = (type >= 2) ? (int)(w * 2.5) : w;
+                            int elementSize = (type >= 2 && type != 5) ? (int)(w * 2.5) : w;
                             
                             // Find non-overlapping position
                             Point position = findNonOverlappingPosition(existingPositions, elementSize);
@@ -635,6 +643,11 @@ public class KeyBoardController {
                                     this, context);
                                 addElement(newElement, position.x, position.y, elementSize, elementSize);
                                 
+                            } else if (type == 5) { // Pan/zoom toggle
+                                String name = obj.getString("name");
+                                newElement = KeyBoardControllerConfigurationLoader.createZoomToggleButton(
+                                        elementId, name, this, context);
+                                addElement(newElement, position.x, position.y, w, w);
                             } else {
                                 String name = obj.getString("name");
                                 int code = obj.getInt("code");
