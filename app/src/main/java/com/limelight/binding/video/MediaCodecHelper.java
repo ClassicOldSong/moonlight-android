@@ -668,8 +668,8 @@ public class MediaCodecHelper {
                     // Standard Android hints
                     safeSet(videoFormat, MediaFormat.KEY_OPERATING_RATE, (int) Short.MAX_VALUE);
                     safeSet(videoFormat, MediaFormat.KEY_PRIORITY, 0);
+                    setNewOption = true;
                 }
-                setNewOption = true;
             }
 
             else if (isDecoderInList(kirinDecoderPrefixes, decoderInfo.getName())) {
