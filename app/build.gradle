@@ -1,36 +1,11 @@
 apply plugin: 'com.android.application'
 
-// Release signing is optional. If key/keystore.properties exists (the key/
-// folder is git-ignored), release builds are signed with it. Otherwise the
-// release build is left unsigned, as it was before.
-def keystorePropertiesFile = rootProject.file('key/keystore.properties')
-def keystoreProperties = new Properties()
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
-}
-
-// Optional: limit the ABI splits for a local build, e.g. -PreleaseAbis=arm64-v8a
-def releaseAbis = project.hasProperty('releaseAbis')
-        ? project.property('releaseAbis').split(',').collect { it.trim() }
-        : ["x86", "x86_64", "armeabi-v7a", "arm64-v8a"]
-
 android {
     ndkVersion "27.0.12077973"
 
     compileSdk = 36
 
     namespace 'com.limelight'
-
-    signingConfigs {
-        release {
-            if (keystorePropertiesFile.exists()) {
-                storeFile rootProject.file(keystoreProperties['storeFile'])
-                storePassword keystoreProperties['storePassword']
-                keyAlias keystoreProperties['keyAlias']
-                keyPassword keystoreProperties['keyPassword']
-            }
-        }
-    }
 
     defaultConfig {
         minSdk 21
@@ -129,10 +104,6 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
         release {
-            if (keystorePropertiesFile.exists()) {
-                signingConfig signingConfigs.release
-            }
-
             // To whomever is releasing/using an APK in release mode with
             // Moonlight's official application ID, please stop. I see every
             // single one of your crashes in my Play Console and it makes
@@ -183,7 +154,7 @@ android {
         abi {
             enable true
             reset()
-            include(*releaseAbis)
+            include "x86", "x86_64", "armeabi-v7a", "arm64-v8a"
         }
     }
 
