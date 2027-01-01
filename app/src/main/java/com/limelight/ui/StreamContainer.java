@@ -8,10 +8,13 @@ import android.view.KeyEvent;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.view.View;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.FrameLayout;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.limelight.Game;
 import com.limelight.LimeLog;
@@ -52,6 +55,11 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
 
     private double desiredAspectRatio;
     private boolean fillDisplay = false;
+
+    // Viewport height chosen by dragging its bottom edge in pan/zoom mode. 0 means the normal fit.
+    private int viewportHeightOverride = 0;
+    // Height of the normal fit, measured in onMeasure.
+    private int fitViewportHeight = 0;
 
     private boolean isSurfaceReady = false;
 
@@ -110,6 +118,40 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         requestLayout();
     }
 
+    /** Sets the viewport height from a drag of its bottom edge. A height at or below the normal fit clears it. */
+    public void setViewportHeight(int height) {
+        viewportHeightOverride = height > fitViewportHeight ? Math.min(height, getMaxViewportHeight()) : 0;
+        requestLayout();
+    }
+
+    /** Restores a previously saved viewport height without requiring a measured view yet. */
+    public void restoreViewportHeight(int height) {
+        viewportHeightOverride = Math.max(0, height);
+        requestLayout();
+    }
+
+    /** The viewport height chosen by the user, in pixels, or 0 when using the normal fit. */
+    public int getViewportHeightOverride() {
+        return viewportHeightOverride;
+    }
+
+    public boolean hasViewportHeightOverride() {
+        return viewportHeightOverride > 0;
+    }
+
+    /** The tallest the viewport can be: the space above the on-screen keyboard. */
+    public int getMaxViewportHeight() {
+        View root = getParent() instanceof View ? (View) getParent() : this;
+        int rootHeight = root.getHeight();
+        if (rootHeight <= 0) {
+            // During the first measure pass the parent hasn't been laid out yet.
+            rootHeight = getResources().getDisplayMetrics().heightPixels;
+        }
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(this);
+        int keyboardHeight = insets != null ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
+        return rootHeight - keyboardHeight;
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         if (renderMode != StreamMode.MODE_2D) {
@@ -143,9 +185,27 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
             }
         }
 
-        setMeasuredDimension(measuredWidth, measuredHeight);
-        int childWidthMeasureSpec = MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY);
-        int childHeightMeasureSpec = MeasureSpec.makeMeasureSpec(measuredHeight, MeasureSpec.EXACTLY);
+        fitViewportHeight = measuredHeight;
+        int containerWidth = measuredWidth;
+        int containerHeight = measuredHeight;
+        int childWidth = measuredWidth;
+        int childHeight = measuredHeight;
+
+        if (viewportHeightOverride > fitViewportHeight) {
+            int height = Math.min(viewportHeightOverride, getMaxViewportHeight());
+            if (height > fitViewportHeight) {
+                // The viewport spans the screen width and is as tall as the drag. The picture
+                // fills that height and is cropped at the sides, which pan and zoom can reach.
+                containerWidth = widthSize;
+                containerHeight = height;
+                childWidth = (int) (height * desiredAspectRatio);
+                childHeight = height;
+            }
+        }
+
+        setMeasuredDimension(containerWidth, containerHeight);
+        int childWidthMeasureSpec = MeasureSpec.makeMeasureSpec(childWidth, MeasureSpec.EXACTLY);
+        int childHeightMeasureSpec = MeasureSpec.makeMeasureSpec(childHeight, MeasureSpec.EXACTLY);
         measureChildren(childWidthMeasureSpec, childHeightMeasureSpec);
     }
 

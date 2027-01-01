@@ -74,6 +74,11 @@ public class KeyBoardController {
     private Button buttonClearAll = null;
     private Button buttonAddKeys = null;
 
+    // Last position chosen by dragging the gear (configuration) button.
+    private boolean configureButtonMoved = false;
+    private float configureButtonX = 0f;
+    private float configureButtonY = 0f;
+
     private Vibrator vibrator;
     private List<keyBoardVirtualControllerElement> elements = new ArrayList<>();
 
@@ -134,9 +139,12 @@ public class KeyBoardController {
                                 // Keep button within screen bounds
                                 newX = Math.max(0, Math.min(newX, frame_layout.getWidth() - view.getWidth()));
                                 newY = Math.max(0, Math.min(newY, frame_layout.getHeight() - view.getHeight()));
-                                
+
                                 view.setX(newX);
                                 view.setY(newY);
+                                configureButtonMoved = true;
+                                configureButtonX = newX;
+                                configureButtonY = newY;
                             }
                             break;
 
@@ -145,6 +153,8 @@ public class KeyBoardController {
                             if (!isMoving) {
                                 // If not moving, trigger the click event
                                 view.performClick();
+                            } else if (Game.instance != null) {
+                                Game.instance.saveSessionLayout();
                             }
                             break;
                     }
@@ -319,11 +329,21 @@ public class KeyBoardController {
         DisplayMetrics screen = context.getResources().getDisplayMetrics();
         int buttonSize = (int) (screen.heightPixels * 0.06f);
 
-        // Configure button at original position
+        // Configure button at its saved position, or the original position on first run
         FrameLayout.LayoutParams configParams = new FrameLayout.LayoutParams(buttonSize, buttonSize);
-        configParams.leftMargin = 20 + buttonSize;
-        configParams.topMargin = 15;
+        if (configureButtonMoved) {
+            configParams.leftMargin = Math.max(0, Math.round(configureButtonX));
+            configParams.topMargin = Math.max(0, Math.round(configureButtonY));
+            buttonConfigure.setTranslationX(0);
+            buttonConfigure.setTranslationY(0);
+        } else {
+            configParams.leftMargin = 20 + buttonSize;
+            configParams.topMargin = 15;
+        }
         frame_layout.addView(buttonConfigure, configParams);
+        if (configureButtonMoved) {
+            buttonConfigure.post(this::applyConfigureButtonPosition);
+        }
 
         // Measure the widths of both buttons
         buttonClearAll.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
@@ -357,6 +377,52 @@ public class KeyBoardController {
         // Apply default layout
         KeyBoardControllerConfigurationLoader.createDefaultLayout(this, context, conn);
         KeyBoardControllerConfigurationLoader.loadFromPreferences(this, context);
+    }
+
+    public boolean hasCustomConfigureButtonPosition() {
+        return configureButtonMoved;
+    }
+
+    public float getConfigureButtonX() {
+        return configureButtonX;
+    }
+
+    public float getConfigureButtonY() {
+        return configureButtonY;
+    }
+
+    public void restoreConfigureButtonPosition(float x, float y) {
+        configureButtonMoved = true;
+        configureButtonX = x;
+        configureButtonY = y;
+        View parent = buttonConfigure.getParent() instanceof View ? (View) buttonConfigure.getParent() : null;
+        if (parent != null && parent.getWidth() > 0 && buttonConfigure.getWidth() > 0) {
+            applyConfigureButtonPosition();
+        } else {
+            buttonConfigure.post(this::applyConfigureButtonPosition);
+        }
+    }
+
+    private void applyConfigureButtonPosition() {
+        if (!configureButtonMoved || !(buttonConfigure.getParent() instanceof View)) {
+            return;
+        }
+
+        View parent = (View) buttonConfigure.getParent();
+        int parentWidth = parent.getWidth();
+        int parentHeight = parent.getHeight();
+        int buttonWidth = buttonConfigure.getWidth();
+        int buttonHeight = buttonConfigure.getHeight();
+        if (parentWidth <= 0 || parentHeight <= 0 || buttonWidth <= 0 || buttonHeight <= 0) {
+            return;
+        }
+
+        float x = Math.max(0, Math.min(configureButtonX, parentWidth - buttonWidth));
+        float y = Math.max(0, Math.min(configureButtonY, parentHeight - buttonHeight));
+        configureButtonX = x;
+        configureButtonY = y;
+        buttonConfigure.setX(x);
+        buttonConfigure.setY(y);
     }
 
     public ControllerMode getControllerMode() {
@@ -462,6 +528,14 @@ public class KeyBoardController {
                 keyNamesList.add(obj.getString("name") + " (D-Pad)");
             }
 
+            // Add the pan/zoom toggle key (built in, not listed in keyboard.json)
+            JSONObject zoomToggle = new JSONObject();
+            zoomToggle.put("type", 5); // action type
+            zoomToggle.put("name", KeyBoardControllerConfigurationLoader.ZOOM_TOGGLE_NAME);
+            zoomToggle.put("elementId", KeyBoardControllerConfigurationLoader.ZOOM_TOGGLE_ELEMENT_ID);
+            allItemsList.add(zoomToggle);
+            keyNamesList.add(KeyBoardControllerConfigurationLoader.ZOOM_TOGGLE_NAME + " Pan/Zoom");
+
             // Load and add custom keys
             android.content.SharedPreferences preferences = context.getSharedPreferences(GameMenu.PREF_NAME, Context.MODE_PRIVATE);
             String value = preferences.getString(GameMenu.KEY_NAME, "");
@@ -562,7 +636,7 @@ public class KeyBoardController {
 
                             // Determine elementId to check for duplicates
                             String elementId;
-                            if (type == 2 || type == 3 || type == 4) { // Rocker, D-Pad, or Custom
+                            if (type == 2 || type == 3 || type == 4 || type == 5) { // Rocker, D-Pad, Custom, or Pan/Zoom
                                 elementId = obj.getString("elementId");
                             } else { // Keyboard or Mouse
                                 int code = obj.getInt("code");
@@ -580,7 +654,7 @@ public class KeyBoardController {
                             }
                             
                             // Calculate element size based on type
-                            int elementSize = (type >= 2) ? (int)(w * 2.5) : w;
+                            int elementSize = (type >= 2 && type != 5) ? (int)(w * 2.5) : w;
                             
                             // Find non-overlapping position
                             Point position = findNonOverlappingPosition(existingPositions, elementSize);
@@ -635,6 +709,11 @@ public class KeyBoardController {
                                     this, context);
                                 addElement(newElement, position.x, position.y, elementSize, elementSize);
                                 
+                            } else if (type == 5) { // Pan/zoom toggle
+                                String name = obj.getString("name");
+                                newElement = KeyBoardControllerConfigurationLoader.createZoomToggleButton(
+                                        elementId, name, this, context);
+                                addElement(newElement, position.x, position.y, w, w);
                             } else {
                                 String name = obj.getString("name");
                                 int code = obj.getInt("code");

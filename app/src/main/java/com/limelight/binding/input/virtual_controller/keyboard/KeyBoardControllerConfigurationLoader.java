@@ -16,6 +16,7 @@ import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 
+import com.limelight.Game;
 import com.limelight.GameMenu;
 import com.limelight.LimeLog;
 import com.limelight.R;
@@ -212,6 +213,45 @@ public class KeyBoardControllerConfigurationLoader {
                 }
             });
         }
+
+        return button;
+    }
+
+    /** Label of the built-in key that toggles pan/zoom mode (U+1F50D). */
+    public static final String ZOOM_TOGGLE_NAME = "\uD83D\uDD0D";
+
+    /** elementId of the pan/zoom toggle key, used to save and restore its position. */
+    public static final String ZOOM_TOGGLE_ELEMENT_ID = "action_zoom_toggle";
+
+    /**
+     * A key that toggles pan/zoom mode in the stream. It sends nothing to the host.
+     */
+    public static KeyBoardDigitalButton createZoomToggleButton(
+            final String elementId,
+            final String text,
+            final KeyBoardController controller,
+            final Context context
+    ) {
+        KeyBoardDigitalButton button = new KeyBoardDigitalButton(controller, elementId, 1, context);
+        button.setText(text);
+        button.setIcon(-1);
+
+        button.addDigitalButtonListener(new KeyBoardDigitalButton.DigitalButtonListener() {
+            @Override
+            public void onClick() {
+                if (Game.instance != null) {
+                    Game.instance.toggleZoomMode();
+                }
+            }
+
+            @Override
+            public void onLongClick() {
+            }
+
+            @Override
+            public void onRelease() {
+            }
+        });
 
         return button;
     }
@@ -478,6 +518,19 @@ public class KeyBoardControllerConfigurationLoader {
                     );
                 }
                 LimeLog.info("x:" + x + ",y:" + y + ",W&H:" + w + "," + screenScale(BUTTON_SIZE, height));
+            }
+
+            // Pan/zoom toggle key. It is restored only if the user added it: saveProfile()
+            // writes a config entry for every element on the layout, so an entry means the
+            // key was added. loadFromPreferences() then moves it to its saved position.
+            String layoutName = PreferenceManager.getDefaultSharedPreferences(context).getString(OSC_PREFERENCE, OSC_PREFERENCE_VALUE);
+            if (context.getSharedPreferences(layoutName, Activity.MODE_PRIVATE).contains(ZOOM_TOGGLE_ELEMENT_ID)) {
+                controller.addElement(
+                        createZoomToggleButton(ZOOM_TOGGLE_ELEMENT_ID, ZOOM_TOGGLE_NAME, controller, context),
+                        screenScale(1, height),
+                        screenScale(BUTTON_SIZE, height),
+                        w, w
+                );
             }
 
             // Custom keys

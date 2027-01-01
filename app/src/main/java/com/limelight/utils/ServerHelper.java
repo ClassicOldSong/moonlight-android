@@ -257,11 +257,21 @@ public class ServerHelper {
                     computer.serverCert,
                     PlatformBinding.getCryptoProvider(parent)
             );
+            final Runnable clearLayoutAndComplete = () -> {
+                SessionLayoutState.clearForComputer(
+                        parent,
+                        computer.uuid,
+                        computer.activeAddress != null ? computer.activeAddress.address : null,
+                        computer.activeAddress != null ? computer.activeAddress.port : 0);
+                if (onComplete != null) {
+                    onComplete.run();
+                }
+            };
             doQuit(
                     parent,
                     httpConn,
                     app.getAppName(),
-                    onComplete,
+                    clearLayoutAndComplete,
                     null
             );
         } catch (Exception e) {
