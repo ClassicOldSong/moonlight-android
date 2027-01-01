@@ -49,6 +49,7 @@ import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
+import com.limelight.utils.SessionLayoutState;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.UiHelper;
@@ -180,6 +181,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private PreferenceConfiguration prefConfig;
     private SharedPreferences tombstonePrefs;
+    private String sessionLayoutKey;
+    private SessionLayoutState sessionLayoutState;
 
     private int displayWidth;
     private int displayHeight;
@@ -356,6 +359,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         prefConfig = PreferenceConfiguration.readPreferences(this);
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
 
+        // Layout state from the currently running host session (kept across disconnect/resume)
+        sessionLayoutKey = SessionLayoutState.key(
+                getIntent().getStringExtra(EXTRA_PC_UUID),
+                getIntent().getStringExtra(EXTRA_HOST),
+                getIntent().getIntExtra(EXTRA_PORT, NvHTTP.DEFAULT_HTTP_PORT),
+                getIntent().getIntExtra(EXTRA_APP_ID, StreamConfiguration.INVALID_APP_ID));
+        SessionLayoutState sessionLayout = SessionLayoutState.load(this, sessionLayoutKey);
+        sessionLayoutState = sessionLayout;
+
         if (prefConfig.fullScreen) {
             // Full-screen
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -421,13 +433,21 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 prefConfig.videoScaleMode = PreferenceConfiguration.ScaleMode.STRETCH;
             }
 
+            int baseOrientation;
             if (prefConfig.autoOrientation) {
-                currentOrientation = getResources().getConfiguration().orientation;
+                baseOrientation = getResources().getConfiguration().orientation;
             } else {
-                currentOrientation = Configuration.ORIENTATION_LANDSCAPE;
+                baseOrientation = Configuration.ORIENTATION_LANDSCAPE;
             }
 
-            boolean portraitMode = currentOrientation == Configuration.ORIENTATION_PORTRAIT;
+            currentOrientation = baseOrientation;
+            if (sessionLayout != null && sessionLayout.hasOrientation()) {
+                currentOrientation = sessionLayout.orientation;
+            }
+
+            // Use the base orientation for resolution negotiation so restoring a session that
+            // was rotated at runtime doesn't invert the host's stream resolution.
+            boolean portraitMode = baseOrientation == Configuration.ORIENTATION_PORTRAIT;
             shouldInvertDecoderResolution = portraitMode && prefConfig.autoInvertVideoResolution;
 
             displayWidth = shouldInvertDecoderResolution ? prefConfig.height : prefConfig.width;
@@ -472,6 +492,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) streamContainer.getLayoutParams();
             params.gravity = Gravity.CENTER_HORIZONTAL|Gravity.TOP;
         }
+        if (sessionLayout != null && sessionLayout.viewportHeight > 0) {
+            streamContainer.restoreViewportHeight(sessionLayout.viewportHeight);
+            alignStreamForKeyboard(false);
+        }
         // While the on-screen keyboard is shown, move the stream to the top of the screen so the
         // keyboard does not cover it. Otherwise the stream keeps the top-center setting.
         ViewCompat.setOnApplyWindowInsetsListener(getWindow().getDecorView(), (decor, windowInsets) -> {
@@ -495,8 +519,16 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 prefConfig
         );
 
-        // Restore previous zoom & pan if enabled and saved
-        if (prefConfig.rememberZoomPan) {
+        // Restore layout state of the running session first; otherwise fall back to the
+        // persistent "Remember Zoom&Pan" preference for new sessions.
+        if (sessionLayout != null) {
+            final SessionLayoutState restoredLayout = sessionLayout;
+            streamContainer.post(() -> panZoomHandler.setInitialZoomAndPan(
+                    restoredLayout.zoomScale,
+                    restoredLayout.panOffsetX,
+                    restoredLayout.panOffsetY
+            ));
+        } else if (prefConfig.rememberZoomPan) {
             streamContainer.post(() -> panZoomHandler.setInitialZoomAndPan(
                     prefConfig.zoomScale,
                     prefConfig.panOffsetX,
@@ -858,6 +890,16 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             initKeyboardController();
         }
 
+        if (sessionLayout != null) {
+            if (sessionLayout.panZoomMode) {
+                isPanZoomMode = true;
+                updateZoomButtonAppearance();
+            }
+            if (sessionLayout.fullKeyboardVisible) {
+                initkeyBoardLayoutController();
+            }
+        }
+
         if (!decoderRenderer.isAvcSupported()) {
             if (spinner != null) {
                 spinner.dismiss();
@@ -895,6 +937,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         overlayToggleButton = findViewById(R.id.overlayToggleZoomButton);
         setupOverlayToggleButton();
+        if (isPanZoomMode && ExternalDisplayControlActivity.instance != null) {
+            ExternalDisplayControlActivity.instance.toggleZoomMode(false);
+        }
 
         //fixed size + pacing without back-pressure on MTK
         try {
@@ -1101,6 +1146,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         keyBoardController = new KeyBoardController(conn,(FrameLayout)rootView, this);
         keyBoardController.refreshLayout();
         keyBoardController.show();
+        if (sessionLayoutState != null && sessionLayoutState.specialKeyboardButtonPositionSaved) {
+            keyBoardController.restoreConfigureButtonPosition(
+                    sessionLayoutState.specialKeyboardButtonX,
+                    sessionLayoutState.specialKeyboardButtonY);
+        }
     }
 
     public Boolean isKeyboardLayoutVisible() {
@@ -1135,9 +1185,39 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         if (keyBoardLayoutController == null) {
             initkeyBoardLayoutController();
+        } else {
+            keyBoardLayoutController.toggleVisibility();
+        }
+        saveSessionLayout();
+    }
+
+    /** Saves the current layout so disconnecting and resuming the session restores it. */
+    public void saveSessionLayout() {
+        if (sessionLayoutKey == null || quitOnStop || prefConfig == null
+                || streamContainer == null || panZoomHandler == null) {
             return;
         }
-        keyBoardLayoutController.toggleVisibility();
+
+        SessionLayoutState state = new SessionLayoutState();
+        state.orientation = currentOrientation;
+        state.zoomScale = panZoomHandler.getScaleFactor();
+        state.panOffsetX = panZoomHandler.getChildX();
+        state.panOffsetY = panZoomHandler.getChildY();
+        state.viewportHeight = streamContainer.getViewportHeightOverride();
+        state.fullKeyboardVisible = isKeyboardLayoutVisible();
+        state.panZoomMode = isPanZoomMode;
+        if (keyBoardController != null && keyBoardController.hasCustomConfigureButtonPosition()) {
+            state.specialKeyboardButtonPositionSaved = true;
+            state.specialKeyboardButtonX = keyBoardController.getConfigureButtonX();
+            state.specialKeyboardButtonY = keyBoardController.getConfigureButtonY();
+        }
+        SessionLayoutState.save(this, sessionLayoutKey, state);
+    }
+
+    private void clearSessionLayout() {
+        if (sessionLayoutKey != null) {
+            SessionLayoutState.clear(this, sessionLayoutKey);
+        }
     }
 
     //显示隐藏虚拟手柄控制器
@@ -1768,6 +1848,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     protected void onStop() {
+        // Capture the layout before the on-screen keyboards are hidden below.
+        saveSessionLayout();
+
         super.onStop();
 
         SpinnerDialog.closeDialogs(this);
@@ -4044,6 +4127,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (ExternalDisplayControlActivity.instance != null) {
             ExternalDisplayControlActivity.instance.toggleZoomMode(false);
         }
+        saveSessionLayout();
     }
 
     public void rotateScreen() {
@@ -4054,6 +4138,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             currentOrientation = Configuration.ORIENTATION_LANDSCAPE;
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
         }
+        saveSessionLayout();
     }
 
     /**
@@ -4274,6 +4359,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         builder.setPositiveButton(getString(R.string.yes), (dialog, which) -> {
             quitOnStop = true;
+            clearSessionLayout();
             dialog.dismiss();
             finish();
         });

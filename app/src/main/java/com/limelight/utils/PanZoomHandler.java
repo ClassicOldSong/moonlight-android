@@ -49,11 +49,14 @@ public class PanZoomHandler {
     }
 
     public void handleTouchEvent(MotionEvent motionEvent) {
-        if (handleViewportResize(motionEvent)) {
-            return;
+        if (!handleViewportResize(motionEvent)) {
+            scaleGestureDetector.onTouchEvent(motionEvent);
+            gestureDetector.onTouchEvent(motionEvent);
         }
-        scaleGestureDetector.onTouchEvent(motionEvent);
-        gestureDetector.onTouchEvent(motionEvent);
+        int action = motionEvent.getActionMasked();
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            game.saveSessionLayout();
+        }
     }
 
     /**

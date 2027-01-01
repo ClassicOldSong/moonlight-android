@@ -124,6 +124,17 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
         requestLayout();
     }
 
+    /** Restores a previously saved viewport height without requiring a measured view yet. */
+    public void restoreViewportHeight(int height) {
+        viewportHeightOverride = Math.max(0, height);
+        requestLayout();
+    }
+
+    /** The viewport height chosen by the user, in pixels, or 0 when using the normal fit. */
+    public int getViewportHeightOverride() {
+        return viewportHeightOverride;
+    }
+
     public boolean hasViewportHeightOverride() {
         return viewportHeightOverride > 0;
     }
@@ -131,9 +142,14 @@ public class StreamContainer extends FrameLayout implements SurfaceHolder.Callba
     /** The tallest the viewport can be: the space above the on-screen keyboard. */
     public int getMaxViewportHeight() {
         View root = getParent() instanceof View ? (View) getParent() : this;
+        int rootHeight = root.getHeight();
+        if (rootHeight <= 0) {
+            // During the first measure pass the parent hasn't been laid out yet.
+            rootHeight = getResources().getDisplayMetrics().heightPixels;
+        }
         WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(this);
         int keyboardHeight = insets != null ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
-        return root.getHeight() - keyboardHeight;
+        return rootHeight - keyboardHeight;
     }
 
     @Override

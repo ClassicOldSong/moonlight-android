@@ -74,6 +74,11 @@ public class KeyBoardController {
     private Button buttonClearAll = null;
     private Button buttonAddKeys = null;
 
+    // Last position chosen by dragging the gear (configuration) button.
+    private boolean configureButtonMoved = false;
+    private float configureButtonX = 0f;
+    private float configureButtonY = 0f;
+
     private Vibrator vibrator;
     private List<keyBoardVirtualControllerElement> elements = new ArrayList<>();
 
@@ -134,9 +139,12 @@ public class KeyBoardController {
                                 // Keep button within screen bounds
                                 newX = Math.max(0, Math.min(newX, frame_layout.getWidth() - view.getWidth()));
                                 newY = Math.max(0, Math.min(newY, frame_layout.getHeight() - view.getHeight()));
-                                
+
                                 view.setX(newX);
                                 view.setY(newY);
+                                configureButtonMoved = true;
+                                configureButtonX = newX;
+                                configureButtonY = newY;
                             }
                             break;
 
@@ -145,6 +153,8 @@ public class KeyBoardController {
                             if (!isMoving) {
                                 // If not moving, trigger the click event
                                 view.performClick();
+                            } else if (Game.instance != null) {
+                                Game.instance.saveSessionLayout();
                             }
                             break;
                     }
@@ -319,11 +329,21 @@ public class KeyBoardController {
         DisplayMetrics screen = context.getResources().getDisplayMetrics();
         int buttonSize = (int) (screen.heightPixels * 0.06f);
 
-        // Configure button at original position
+        // Configure button at its saved position, or the original position on first run
         FrameLayout.LayoutParams configParams = new FrameLayout.LayoutParams(buttonSize, buttonSize);
-        configParams.leftMargin = 20 + buttonSize;
-        configParams.topMargin = 15;
+        if (configureButtonMoved) {
+            configParams.leftMargin = Math.max(0, Math.round(configureButtonX));
+            configParams.topMargin = Math.max(0, Math.round(configureButtonY));
+            buttonConfigure.setTranslationX(0);
+            buttonConfigure.setTranslationY(0);
+        } else {
+            configParams.leftMargin = 20 + buttonSize;
+            configParams.topMargin = 15;
+        }
         frame_layout.addView(buttonConfigure, configParams);
+        if (configureButtonMoved) {
+            buttonConfigure.post(this::applyConfigureButtonPosition);
+        }
 
         // Measure the widths of both buttons
         buttonClearAll.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
@@ -357,6 +377,52 @@ public class KeyBoardController {
         // Apply default layout
         KeyBoardControllerConfigurationLoader.createDefaultLayout(this, context, conn);
         KeyBoardControllerConfigurationLoader.loadFromPreferences(this, context);
+    }
+
+    public boolean hasCustomConfigureButtonPosition() {
+        return configureButtonMoved;
+    }
+
+    public float getConfigureButtonX() {
+        return configureButtonX;
+    }
+
+    public float getConfigureButtonY() {
+        return configureButtonY;
+    }
+
+    public void restoreConfigureButtonPosition(float x, float y) {
+        configureButtonMoved = true;
+        configureButtonX = x;
+        configureButtonY = y;
+        View parent = buttonConfigure.getParent() instanceof View ? (View) buttonConfigure.getParent() : null;
+        if (parent != null && parent.getWidth() > 0 && buttonConfigure.getWidth() > 0) {
+            applyConfigureButtonPosition();
+        } else {
+            buttonConfigure.post(this::applyConfigureButtonPosition);
+        }
+    }
+
+    private void applyConfigureButtonPosition() {
+        if (!configureButtonMoved || !(buttonConfigure.getParent() instanceof View)) {
+            return;
+        }
+
+        View parent = (View) buttonConfigure.getParent();
+        int parentWidth = parent.getWidth();
+        int parentHeight = parent.getHeight();
+        int buttonWidth = buttonConfigure.getWidth();
+        int buttonHeight = buttonConfigure.getHeight();
+        if (parentWidth <= 0 || parentHeight <= 0 || buttonWidth <= 0 || buttonHeight <= 0) {
+            return;
+        }
+
+        float x = Math.max(0, Math.min(configureButtonX, parentWidth - buttonWidth));
+        float y = Math.max(0, Math.min(configureButtonY, parentHeight - buttonHeight));
+        configureButtonX = x;
+        configureButtonY = y;
+        buttonConfigure.setX(x);
+        buttonConfigure.setY(y);
     }
 
     public ControllerMode getControllerMode() {
